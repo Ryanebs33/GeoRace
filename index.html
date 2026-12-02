@@ -262,6 +262,31 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
  .sug li{padding:8px 10px}
  .top{gap:8px}.top button{padding:0 10px}.brand{font-size:21px}
 }
+
+/* phone play layout: everything fits above the keyboard */
+@media(max-width:760px){
+ body.playing{overflow:hidden}
+ body.playing .top{display:none}
+ body.playing main{padding:0}
+ body.playing #game{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);display:flex;flex-direction:column;gap:6px;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:var(--bg);z-index:5}
+ body.playing .board{gap:6px;flex:none}
+ body.playing .mid{gap:8px;min-height:0}
+ body.playing .mid .rnd{font-size:12px}body.playing .mid .turn{font-size:16px}
+ body.playing .mid button{min-height:30px;padding:0 10px;font-size:12px}
+ body.playing .pod{padding:6px 10px;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}
+ body.playing .pod .clk{grid-row:span 2;text-align:right;font-size:34px}
+ body.playing .pod .nm{font-size:13px}body.playing .pod .pts b{font-size:18px}
+ body.playing .stage{flex:1 1 auto;height:auto;min-height:110px;margin-top:0}
+ body.playing .ans{flex:none;margin-top:0;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+ body.playing .ans .ps,body.playing .ans .go{grid-column:auto;grid-row:auto;min-height:48px;padding:0 12px;font-size:15px}
+ body.playing .ans .go{font-size:17px}
+ body.playing .ans input{height:48px;font-size:17px;padding:0 12px}
+ body.playing .tries{flex:none;margin-top:0;min-height:0;font-size:13px}body.playing .tries:empty{display:none}
+ body.playing .sug{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;width:100%;padding:6px;bottom:calc(100% + 6px)}
+ body.playing .sug li{flex:none;padding:8px 12px;border-radius:99px;background:#2c3859;font-size:15px}
+ body.playing .sug li small{display:none}
+ body.playing .flash{top:8px;font-size:14px;padding:6px 12px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -462,6 +487,9 @@ function focus(a3,animate=true){target=a3;
  const step=n=>{let p=Math.min(1,(n-t0)/D);p=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
   const k=Math.exp(Math.log(from.k)+(Math.log(to.k)-Math.log(from.k))*p);setT({k,x:from.x+(to.x-from.x)*p,y:from.y+(to.y-from.y)*p});if(p<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);
+{const vv=window.visualViewport,root=document.documentElement;const fit=()=>{const h=vv?vv.height:innerHeight,t=vv?vv.offsetTop:0;root.style.setProperty('--vvh',h+'px');root.style.setProperty('--vvt',t+'px')};
+ fit();if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}addEventListener('resize',fit);
+ document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='guess'&&document.body.classList.contains('playing'))setTimeout(()=>{fit();if(innerWidth<=760)window.scrollTo(0,0)},60)})}
 
 /* ---------- setup ---------- */
 const settings={mode:'map',time:60,pool:'std',win:'clock'};
@@ -518,7 +546,7 @@ let G=null,raf=null,lastTick=0,lastBeep=null;
 const PEN_WRONG=20,PEN_SKIP=50;
 const fmt=ms=>{const s=Math.max(0,ms)/1000;if(s<10)return s.toFixed(1);const t=Math.ceil(s-.05);return t>=60?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):String(t)};
 const fmtS=ms=>(ms/1000).toFixed(1)+'s';
-function show(id){document.body.classList.toggle('light',id==='setup'||id==='records');if(id==='setup')setTimeout(queueUserStats,0);['setup','game','results','records'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
+function show(id){document.body.classList.toggle('playing',id==='game');document.body.classList.toggle('light',id==='setup'||id==='records');if(id==='setup')setTimeout(queueUserStats,0);['setup','game','results','records'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function startGame(names,opt={}){const solo=names.length===1,seed=opt.seed||Math.floor(Math.random()*2176782335+1).toString(36),r=solo?rng(parseInt(seed,36)):Math.random;
  const M=opt.mode||settings.mode,T=opt.time||settings.time,PL=opt.pool||settings.pool;
