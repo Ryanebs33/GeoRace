@@ -193,9 +193,9 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 .sug mark{background:none;color:var(--team);font-weight:700}
 .tries{margin-top:10px;min-height:24px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 12px}
 .tries s{color:var(--bad)}
-.overlay{position:fixed;inset:0;background:#121829cc;backdrop-filter:blur(6px);display:grid;place-items:center;z-index:20;padding:20px}
+.overlay{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);background:#121829cc;backdrop-filter:blur(6px);display:grid;place-items:center;z-index:20;padding:12px 20px;overflow:hidden}
 .overlay .box{text-align:center}
-.overlay .big{font:700 clamp(80px,18vw,160px)/1 "Barlow Condensed",Inter,system-ui,sans-serif}
+.overlay .big{font:700 clamp(56px,min(18vw,calc(var(--vvh,800px)*.22)),160px)/1 "Barlow Condensed",Inter,system-ui,sans-serif}
 .overlay .sub{font:600 20px Inter;color:var(--mute);margin-top:8px}
 .overlay .how{font:700 clamp(22px,4.6vw,30px)/1.2 Inter,system-ui,sans-serif;color:var(--ink);max-width:560px;margin:0 auto 8px;text-wrap:balance}
 .overlay .pts3{font:600 15px Inter,system-ui,sans-serif;color:var(--mute);margin-bottom:18px}
@@ -272,6 +272,7 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
 @media(max-width:760px){
  html:has(body.playing),body.playing{overflow:hidden;height:var(--vvh,100dvh);overscroll-behavior:none}
  body.playing.kb #game{padding-bottom:6px}
+ body.kb .overlay .how{font-size:20px;margin-bottom:4px}body.kb .overlay .pts3{margin-bottom:8px;font-size:13px}body.kb .overlay .sub{font-size:16px;margin-top:4px}
  body.playing .ans{order:1}body.playing .tries{order:2}body.playing .stage{order:3}
  body.playing .top{display:none}
  body.playing main{padding:0}
