@@ -35,9 +35,21 @@ button:disabled{opacity:.45;cursor:default}
 .top button{min-height:40px;padding:0 14px;font-size:14px;white-space:nowrap}
 main{max-width:1240px;margin:0 auto;padding:clamp(14px,2.5vw,28px) max(3vw,14px) 40px}
 /* setup */
-.hero{text-align:center;margin:8px 0 22px}
-.hero h1{font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
-.hero p{color:var(--mute);margin:0 auto;max-width:60ch}
+.hero{position:relative;margin:0 0 22px;border-radius:22px;overflow:hidden;min-height:clamp(250px,34vw,400px);border:1px solid #4a63a0;box-shadow:0 20px 50px -24px #000c}
+.hero .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.htext{position:relative;padding:clamp(22px,4vw,44px);max-width:640px}
+.kick{display:inline-block;font:600 13px Inter,system-ui,sans-serif;color:#fff;background:#ffffff26;border:1px solid #ffffff40;padding:5px 12px;border-radius:99px;margin-bottom:12px;backdrop-filter:blur(4px)}
+.hero h1{font-size:clamp(38px,6.2vw,64px);line-height:1;margin:0 0 8px;text-wrap:balance;color:#fff;text-shadow:0 2px 18px #0a1a4a66}
+.hero p{color:#e4ecfb;margin:0;font-size:17px;text-shadow:0 1px 10px #0a1a4a80}
+.clouds .cl1{animation:drift 38s linear infinite alternate}.clouds .cl2{animation:drift 30s linear infinite alternate-reverse}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(60px)}}
+.pin{animation:bob 3.2s ease-in-out infinite}.pin.p2{animation-delay:-1.6s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+#setup{position:relative;isolation:isolate}
+.topo-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.6}
+.set h3 svg,.dk svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:6px}
+.set h3{display:flex;align-items:center}
+.set{transition:border-color .2s,transform .2s}.set:hover{border-color:#4f5f92;transform:translateY(-1px)}
 .teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:stretch}
 .vs{align-self:center;font:700 30px/1 "Barlow Condensed",Inter,system-ui,sans-serif;color:var(--mute)}
 .tcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;border-top:4px solid var(--c)}
@@ -205,6 +217,7 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
  .ans .go{grid-column:1/-1}
  .res,.res.one{grid-template-columns:minmax(0,1fr)}
  .dact{align-items:stretch;width:100%}
+ .hero{min-height:320px}.compass,.cl1,.pinA{display:none}
  .dgrid{grid-template-columns:minmax(0,1fr)}
  .dhalf .dact{align-items:stretch}
  .board.solo{grid-template-columns:minmax(0,1fr)}
@@ -221,8 +234,34 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
  <button id="btnSound" class="ghost" aria-pressed="true">Sound on</button>
 </header>
 <main>
- <section id="setup">
-  <div class="hero"><h1 id="heroT">Find the countries</h1><p id="heroP">Right answer passes the clock. Wrong costs 5 seconds.</p></div>
+ <section id="setup"><svg class="topo-bg" id="topoBg" aria-hidden="true"></svg>
+  <div class="hero">
+   <svg class="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+     <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22397a"/><stop offset=".55" stop-color="#4a73c4"/><stop offset="1" stop-color="#8fb4ee"/></linearGradient>
+     <radialGradient id="gSun"><stop offset="0" stop-color="#ffd2a8"/><stop offset=".45" stop-color="#ff9b72"/><stop offset="1" stop-color="#ff9b72" stop-opacity="0"/></radialGradient>
+     <linearGradient id="gFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2238" stop-opacity="0"/><stop offset="1" stop-color="#1b2238"/></linearGradient>
+     <linearGradient id="gNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d4378"/><stop offset="1" stop-color="#1e2a4d"/></linearGradient>
+     <clipPath id="cSky"><rect width="1200" height="420"/></clipPath>
+    </defs>
+    <rect width="1200" height="420" fill="url(#gSky)"/>
+    <g id="topoSky" clip-path="url(#cSky)" fill="none" stroke="#fff" stroke-opacity=".11" stroke-width="1.2"></g>
+    <circle cx="930" cy="215" r="150" fill="url(#gSun)" opacity=".7"/><circle cx="930" cy="215" r="46" fill="#ffc29a"/>
+    <g class="clouds" fill="#fff"><g class="cl1" opacity=".85"><ellipse cx="590" cy="150" rx="46" ry="16"/><ellipse cx="622" cy="138" rx="30" ry="18"/><ellipse cx="560" cy="142" rx="22" ry="12"/></g><g class="cl2" opacity=".7"><ellipse cx="700" cy="88" rx="38" ry="13"/><ellipse cx="726" cy="78" rx="24" ry="15"/></g></g>
+    <path id="flight" d="M-60 300 C 220 70, 640 30, 1260 170" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" stroke-dasharray="2 11" stroke-linecap="round"/>
+    <path d="M0 290 L120 225 L210 262 L330 188 L450 255 L560 205 L700 265 L820 196 L960 245 L1080 210 L1200 250 V420 H0Z" fill="#6d8fd6" opacity=".55"/>
+    <path d="M0 330 L90 292 L200 318 L320 228 L420 298 L520 268 L640 318 L760 238 L860 298 L980 258 L1100 308 L1200 278 V420 H0Z" fill="#3e5a9e"/>
+    <path d="M320 228 L301 246 L311 244 L320 254 L330 243 L341 248Z M760 238 L742 255 L752 253 L760 262 L769 252 L779 256Z M980 258 L966 271 L975 270 L981 277 L988 269 L995 272Z" fill="#eef3fb"/>
+    <path d="M0 372 L150 322 L260 360 L380 300 L500 362 L640 330 L780 376 L900 318 L1040 364 L1200 330 V420 H0Z" fill="url(#gNear)"/>
+    <g id="topoGround" fill="none" stroke="#9fb8ec" stroke-opacity=".16" stroke-width="1"></g>
+    <rect y="330" width="1200" height="90" fill="url(#gFade)"/>
+    <g class="pinA" transform="translate(180 -69)"><g class="pin"><path d="M380 300c0-12 9-20 20-20s20 8 20 20c0 15-20 32-20 32s-20-17-20-32z" transform="translate(-20 -58)" fill="#ff6a5a"/><circle cx="380" cy="262" r="6.5" fill="#fff"/></g></g>
+    <g class="pin p2"><path d="M900 318c0-12 9-20 20-20s20 8 20 20c0 15-20 32-20 32s-20-17-20-32z" transform="translate(-20 -58)" fill="#3da2ff"/><circle cx="900" cy="280" r="6.5" fill="#fff"/></g>
+    <g id="plane"><path d="M-22 -3 L8 -3 L18 -16 L24 -16 L19 -3 L30 -3 Q36 0 30 3 L19 3 L24 16 L18 16 L8 3 L-22 3 L-27 11 L-32 11 L-29 0 L-32 -11 L-27 -11 Z" fill="#fff"/><animateMotion dur="16s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#flight"/></animateMotion></g>
+    <g transform="translate(1100 82)" class="compass"><circle r="34" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><path d="M0 -28 L7 0 L0 28 L-7 0Z" fill="#fff" fill-opacity=".85"/><path d="M0 -28 L7 0 L-7 0Z" fill="#ff6a5a"/><text y="-40" text-anchor="middle" fill="#fff" fill-opacity=".8" font-size="13" font-family="Inter,sans-serif" font-weight="700">N</text></g>
+   </svg>
+   <div class="htext"><div class="kick">Geography against the clock</div><h1 id="heroT">Find the countries</h1><p id="heroP">Right answer passes the clock. Wrong costs 5 seconds.</p></div>
+  </div>
   <div class="chal hidden" id="chal"></div>
   <div class="solo-card hidden" id="soloCard"><div class="tcard" style="--c:var(--b)"><label for="ns">Your name</label><input id="ns" maxlength="28" autocomplete="off" placeholder="Your name"><div class="hist" id="hs"></div></div></div>
   <div class="daily hidden" id="dailyCard"></div>
@@ -233,11 +272,11 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
    <div class="tcard" style="--c:var(--b)"><label for="n1">Team 2</label><input id="n1" maxlength="28" autocomplete="off" placeholder="Team name" value="Blue Team"><div class="hist" id="h1"></div></div>
   </div>
   <div class="settings">
-   <div class="set"><h3>Players</h3><div class="seg" id="sPlay"><button data-v="solo" aria-pressed="true">Solo</button><button data-v="duo">Two teams</button></div></div>
-   <div class="set"><h3>Game</h3><div class="seg" id="sMode"><button data-v="map" aria-pressed="true">Find on the map</button><button data-v="flags">Name the flag</button></div></div>
-   <div class="set"><h3 id="clkH">Clock per team</h3><div class="seg" id="sTime"><button data-v="45">45s</button><button data-v="60" aria-pressed="true">1 min</button><button data-v="90">90s</button><button data-v="120">2 min</button><button data-v="180">3 min</button><button data-v="300">5 min</button></div></div>
-   <div class="set" id="setPool"><h3>Countries</h3><div class="seg" id="sPool"><button data-v="std" aria-pressed="true">Standard</button><button data-v="all">Every nation</button></div></div>
-   <div class="set" id="setWin"><h3>Winner decided by</h3><div class="seg" id="sWin"><button data-v="clock" aria-pressed="true">Last clock standing</button><button data-v="points">Most points</button></div></div>
+   <div class="set"><h3><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.6.2 4.4 1.8 5 4.8"/></svg><span>Players</span></h3><div class="seg" id="sPlay"><button data-v="solo" aria-pressed="true">Solo</button><button data-v="duo">Two teams</button></div></div>
+   <div class="set"><h3><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 2.8-3 15.2 0 18M12 3c3 2.8 3 15.2 0 18"/></svg><span>Game</span></h3><div class="seg" id="sMode"><button data-v="map" aria-pressed="true">Find on the map</button><button data-v="flags">Name the flag</button></div></div>
+   <div class="set"><h3><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 3h5"/></svg><span id="clkH">Clock per team</span></h3><div class="seg" id="sTime"><button data-v="45">45s</button><button data-v="60" aria-pressed="true">1 min</button><button data-v="90">90s</button><button data-v="120">2 min</button><button data-v="180">3 min</button><button data-v="300">5 min</button></div></div>
+   <div class="set" id="setPool"><h3><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Countries</span></h3><div class="seg" id="sPool"><button data-v="std" aria-pressed="true">Standard</button><button data-v="all">Every nation</button></div></div>
+   <div class="set" id="setWin"><h3><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg><span>Winner decided by</span></h3><div class="seg" id="sWin"><button data-v="clock" aria-pressed="true">Last clock standing</button><button data-v="points">Most points</button></div></div>
   </div>
   <div class="start"><button class="primary" id="btnStart" disabled>Loading map…</button><div class="note" id="poolNote">Loading…</div></div>
   <div class="rules hidden" id="rulesSolo">
@@ -630,7 +669,7 @@ function wireShare(root,txt){root.querySelectorAll('.btnCopy').forEach(b=>b.oncl
 async function renderDaily(){const el=$('#dailyCard');if(!el)return;const date=todayKey(),cs2=[dailyCfg(date,'map'),dailyCfg(date,'flags')];
  const dt=new Date(Date.UTC(...date.split('-').map((v,i)=>i===1?v-1:+v),12)).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
  const half=c=>{const e=Daily.entry(c.key),done=e&&(typeof e.score==='number'||e.started),ready=c.mode==='flags'?flags:world;
-  return`<div class="dhalf" data-k="${c.key}"><div class="dk">${c.mode==='flags'?'Flags':'Map'}</div><h2>${c.mode==='flags'?'Name the flag':'Find on the map'}</h2>
+  return`<div class="dhalf" data-k="${c.key}"><div class="dk">${c.mode==='flags'?'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>Flags':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 2.8-3 15.2 0 18M12 3c3 2.8 3 15.2 0 18"/></svg>Map'}</div><h2>${c.mode==='flags'?'Name the flag':'Find on the map'}</h2>
   <div class="dact">${done?(typeof e.score==='number'?`<div class="dscore"><b>${e.score.toLocaleString()}</b> pts today</div><button class="dShare">Share result</button>`:`<div class="dscore">Played today</div>`):`<button class="primary dPlay" data-m="${c.mode}" ${ready?'':'disabled'}>Play ${c.mode==='flags'?'flags':'map'}</button>`}</div>
   <div class="sec">Today's top 10</div><div class="dBoard"><p class="note">Loading…</p></div><div class="dShareBox"></div></div>`};
  el.innerHTML=`<div class="dk">Daily challenges #${cs2[0].no} · ${esc(dt)}</div><p class="note" style="text-align:left;margin:2px 0 12px">One try each · same for everyone · resets at midnight</p><div class="dgrid">${cs2.map(half).join('')}</div>`;
@@ -659,6 +698,15 @@ async function endDaily(){const t=G.teams[0],s=stats(t),c=cfgFromKey(G.daily),no
  const r=await Daily.save(c.key,e);const rows=dailyRows(await LB.all(),c.key);const box=$('#lbBox');if(box)box.innerHTML=lbTable(rows);
  const rk=$('#dRank');if(rk){const i=rows?rows.findIndex(x=>x.id===Store.uid):-1;rk.textContent=r==='denied'||r==='nodb'?'score not posted':i>=0?`#${i+1} of ${rows.length} today`:'score saved'}},700)}
 
+/* ---------- menu scenery: topographic contours ---------- */
+function topo(el,centers,step,rings,amp){if(!el)return;let h='';centers.forEach(([cx,cy,s],ci)=>{for(let i=1;i<=rings;i++){const r=i*step;let d='';
+ for(let k=0;k<=72;k++){const t=k/72*Math.PI*2,rr=r*(1+amp*Math.sin(3*t+s+i*.35)+amp*.6*Math.sin(5*t+2*s-i*.2)+amp*.4*Math.cos(2*t+s*3));d+=(k?'L':'M')+(cx+rr*Math.cos(t)).toFixed(1)+' '+(cy+rr*.72*Math.sin(t)).toFixed(1)}
+ h+=`<path d="${d}Z"/>`}});el.innerHTML=h}
+topo($('#topoSky'),[[220,40,1.3],[1040,380,4.1]],30,9,.09);
+topo($('#topoGround'),[[620,430,2.2]],22,7,.07);
+{const bg=$('#topoBg');if(bg){bg.setAttribute('viewBox','0 0 1200 2200');bg.setAttribute('preserveAspectRatio','xMidYMin slice');bg.innerHTML='<g fill="none" stroke="#8fa6dd" stroke-opacity=".09" stroke-width="1.3" id="tbg"></g>';topo($('#tbg'),[[120,900,.7],[1100,1500,3.3],[600,2150,5.1]],34,12,.1)}}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){const am=document.querySelector('#plane animateMotion');if(am)am.remove();const pl=$('#plane');if(pl)pl.setAttribute('transform','translate(560 92) rotate(-6)')}
+{const sc=document.querySelector('.hero .scene'),mq=matchMedia('(max-width: 600px)');const f=()=>sc&&sc.setAttribute('preserveAspectRatio',mq.matches?'xMaxYMax slice':'xMidYMax slice');f();mq.addEventListener&&mq.addEventListener('change',f)}
 /* ---------- boot ---------- */
 $('#btnStart').onclick=()=>{if(settings.play==='solo'){if(settings.mode==='flags'?!flags:!world)return;const nm=$('#ns').value.trim()||'Player';try{localStorage.setItem('geoduel.player',nm)}catch(e){}return startGame([nm],chal?{seed:chal.seed,chal:chal.score}:{})}const n=[$('#n0').value.trim()||'Team 1',$('#n1').value.trim()||'Team 2'];if(slug(n[0])===slug(n[1])){$('#poolNote').innerHTML='<span class="err">Give the two teams different names.</span>';return}if(settings.mode==='flags'?!flags:!world)return;startGame(n)};
 try{$('#ns').value=localStorage.getItem('geoduel.player')||''}catch(e){}
