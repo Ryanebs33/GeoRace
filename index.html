@@ -587,7 +587,7 @@ function renderResults(S,w,out){const T=G.teams,col=['var(--a)','var(--b)'];
    ${tile(h.avg?fmtS(h.avg):'–','Avg guess time')}${tile(h.uniq,'Different countries',`${h.named} named in total`)}${tile(h.bestCont||'–','Strongest continent')}</div>
    <div class="l" style="font-size:13px;color:var(--mute)">Last ${h.form.length}: <span class="form">${h.form.map(x=>`<i class="${x?'w':''}">${x===true?'W':x===false?'L':'D'}</i>`).join('')}</span></div></div>`:''}</div>`};
  $('#results').innerHTML=`<div class="banner"><div class="k">Final · ${G.mode==='flags'?'Name the flag':'Find on the map'} · ${fmtLen(G.time)} clocks</div>${head}</div><div class="res">${card(0)}${card(1)}</div>
-  <div class="actions"><button class="primary" id="btnRe">Rematch</button><button id="btnNew">New teams</button><button id="btnRec2">Team records</button></div>`;
+  <div class="actions"><button class="primary" id="btnRe">Rematch</button><button id="btnNew">Home</button><button id="btnRec2">Team records</button></div>`;
  show('results');$('#btnRe').onclick=()=>startGame(T.map(t=>t.name));$('#btnNew').onclick=()=>{show('setup');refreshSetupHist()};$('#btnRec2').onclick=records}
 
 /* ---------- records ---------- */
@@ -596,7 +596,7 @@ function records(){if(G&&G.running&&!G.over)return;recMode=recMode||settings.mod
  $('#records').innerHTML=`<h1>Team records</h1><p class="note" style="text-align:left">Use the same name to add to a team's record.</p><div class="tabs" id="recTabs"><button data-v="map" aria-pressed="${recMode==='map'}">Map games</button><button data-v="flags" aria-pressed="${recMode==='flags'}">Flag games</button></div>
  ${rows.length?`<div class="scroll"><table><thead><tr><th>Team</th><th class="r">Games</th><th class="r">W–L</th><th class="r">Best</th><th class="r">Avg guess</th><th class="r">Countries</th><th>Strongest</th><th></th></tr></thead><tbody>
  ${rows.map(({k,r,a})=>`<tr><td><b>${esc(r.name)}</b></td><td class="r">${a.games}</td><td class="r">${a.wins}–${a.losses}</td><td class="r">${a.best.toLocaleString()}</td><td class="r">${a.avg?fmtS(a.avg):'–'}</td><td class="r">${a.uniq}</td><td>${esc(a.bestCont||'–')}</td><td><button class="del" data-k="${esc(k)}">Delete team</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">No games yet.</div>`}
- <div class="actions"><button class="primary" id="btnBack">Back to setup</button></div>`;
+ <div class="actions"><button class="primary" id="btnBack">Home</button></div>`;
  show('records');$('#recTabs').onclick=e=>{const b=e.target.closest('button');if(b){recMode=b.dataset.v;records()}};$('#btnBack').onclick=()=>{show('setup');refreshSetupHist()};
  $('#records').querySelectorAll('.del').forEach(b=>b.onclick=async()=>{if(b.dataset.c){await Store.del(b.dataset.k);records()}else{b.dataset.c=1;b.textContent='Confirm delete';b.style.borderColor='var(--bad)'}})}
 $('#btnRecords').onclick=()=>settings.play==='solo'?soloBoard():records();
@@ -640,7 +640,7 @@ async function endSolo(){if(G.daily)return endDaily();const t=G.teams[0],s=stats
   <div class="l" style="font-size:13px;color:var(--mute)">Last ${Math.min(runs.length,8)}: ${runs.slice(-8).map(g=>g.score.toLocaleString()).join(' · ')}</div></div></div>
  <div><div class="panel share"><h3>Challenge your friends</h3><textarea id="shareTxt" readonly>${esc(txt)}</textarea><button class="primary" id="btnCopy">Copy challenge</button></div>
   <div class="panel"><h3>Leaderboard</h3><p class="note">${esc(boardLabel(board))}</p><div id="lbBox"><p class="note">Loading…</p></div></div></div></div>
- <div class="actions"><button class="primary" id="btnRe">Play again</button><button id="btnSame">Retry same ${G.mode==='flags'?'flags':'countries'}</button><button id="btnNew">Change settings</button></div>`;
+ <div class="actions"><button class="primary" id="btnRe">Play again</button><button id="btnSame">Retry same ${G.mode==='flags'?'flags':'countries'}</button><button id="btnNew">Home</button></div>`;
  show('results');const g0=G;
  $('#btnRe').onclick=()=>{chal=null;renderChal();startGame([t.name])};$('#btnSame').onclick=()=>startGame([t.name],{seed:g0.seed,chal:g0.chal});$('#btnNew').onclick=()=>{show('setup');refreshSetupHist()};
  $('#btnCopy').onclick=e=>{const b=e.currentTarget,ta=$('#shareTxt');const ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy challenge',1600)};
@@ -654,7 +654,7 @@ async function soloBoard(){if(G&&G.running&&!G.over)return;const board=boardKey(
  <div class="res" style="margin-top:14px"><div class="panel"><h3>Today's map challenge</h3><div id="lbDailyM"><p class="note">Loading…</p></div></div><div class="panel"><h3>Today's flag challenge</h3><div id="lbDailyF"><p class="note">Loading…</p></div></div></div>
  <div class="panel"><h3>Practice runs</h3><div id="lbBoard"><p class="note">Loading…</p></div></div>
  <div class="panel"><h3>Your personal bests</h3>${mine.length?`<div class="scroll"><table><thead><tr><th>Setup</th><th class="r">Runs</th><th class="r">Best</th><th class="r">Average</th><th class="r">Avg guess</th></tr></thead><tbody>${mine.map(([k,gs])=>{let c=0,tt=0;gs.forEach(g=>{c+=g.correct;tt+=g.avg*g.correct});return`<tr><td>${esc(boardLabel(k))}</td><td class="r">${gs.length}</td><td class="r">${Math.max(...gs.map(g=>g.score)).toLocaleString()}</td><td class="r">${Math.round(gs.reduce((a,g)=>a+g.score,0)/gs.length).toLocaleString()}</td><td class="r">${c?fmtS(tt/c):'–'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">No solo runs yet.</p>'}</div>
- <div class="actions"><button class="primary" id="btnBack">Back to setup</button></div>`;
+ <div class="actions"><button class="primary" id="btnBack">Home</button></div>`;
  show('records');$('#btnBack').onclick=()=>{show('setup');refreshSetupHist()};
  const all=await LB.all();const rows=lbRows(all,board);const box=$('#lbBoard');if(box)box.innerHTML=lbTable(rows);const td=todayKey();[['#lbDailyM','map'],['#lbDailyF','flags']].forEach(([id,m])=>{const x=$(id);if(x)x.innerHTML=dailyTable(dailyRows(all,dailyCfg(td,m).key))})}
 
@@ -711,7 +711,7 @@ async function endDaily(){const t=G.teams[0],s=stats(t),c=cfgFromKey(G.daily),no
  $('#results').innerHTML=`<div class="banner"><div class="k">Daily challenge #${c.no} · ${esc(dailyLabel(c))}</div><h1><span style="color:var(--b)">${t.score.toLocaleString()}</span> points</h1><p>${esc(t.name)} · <span id="dRank">posting your score…</span></p></div>
  <div class="res one"><div class="rcard" style="--c:var(--b)"><div class="rhead"><h2>${esc(t.name)}</h2><div class="sc">${t.score.toLocaleString()}<small>pts</small></div></div><div class="grid">${esc(e.grid)}</div><p class="note" style="text-align:left;margin:0 0 6px">🟩 first try · 🟨 after a miss · 🟥 skip · ⬛ time up</p>${statBlock(s)}</div>
  <div>${shareBox(txt,'Share your result')}<div class="panel"><h3>Today's top 10 · ${c.mode==='flags'?'flags':'map'}</h3><div id="lbBox"><p class="note">Loading…</p></div></div></div></div>
- <div class="actions">${otherDone?'':`<button class="primary" id="btnOther">Play today's ${other.mode==='flags'?'flag':'map'} challenge</button>`}<button ${otherDone?'class="primary"':''} id="btnNew">Back to solo</button><button id="btnRe">Practice run</button></div>`;
+ <div class="actions">${otherDone?'':`<button class="primary" id="btnOther">Play today's ${other.mode==='flags'?'flag':'map'} challenge</button>`}<button ${otherDone?'class="primary"':''} id="btnNew">Home</button><button id="btnRe">Practice run</button></div>`;
  show('results');wireShare($('#results'),txt);$('#btnNew').onclick=()=>{show('setup');refreshSetupHist();renderDaily()};$('#btnRe').onclick=()=>{chal=null;renderChal();startGame([t.name])};
  const bo=$('#btnOther');if(bo)bo.onclick=()=>startDaily(other.mode);
  const r=await Daily.save(c.key,e);const rows=dailyRows(await LB.all(),c.key);const box=$('#lbBox');if(box)box.innerHTML=lbTable(rows);
