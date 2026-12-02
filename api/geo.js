@@ -1,0 +1,85 @@
+// Geo Race scoreboard API: one Upstash Redis hash holding each player's public scores.
+const crypto = require('crypto');
+const RURL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const KEY = 'georace:players';
+
+async function redis(cmd) {
+  const r = await fetch(RURL, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + RTOK, 'Content-Type': 'application/json' },
+    body: JSON.stringify(cmd),
+  });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j.result;
+}
+
+const int = (v, max) => (Number.isFinite(+v) ? Math.max(0, Math.min(max, Math.round(+v))) : 0);
+const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+function cleanBest(b) {
+  const out = {};
+  if (!b || typeof b !== 'object') return out;
+  for (const k of Object.keys(b).slice(0, 60)) {
+    if (!/^(map|flags)-(std|all)-\d{2,3}$/.test(k)) continue;
+    const v = b[k] || {};
+    out[k] = { score: int(v.score, 100000), correct: int(v.correct, 1000), avg: int(v.avg, 600000), t: int(v.t, 9e15) };
+  }
+  return out;
+}
+
+function cleanDaily(d, prev) {
+  const out = {};
+  const keys = new Set([...Object.keys(prev || {}), ...Object.keys(d || {})]);
+  for (const k of [...keys].filter((k) => /^\d{4}-\d{2}-\d{2}(-flags)?$/.test(k)).sort().slice(-28)) {
+    const p = prev && prev[k];
+    if (p && typeof p.score === 'number') { out[k] = p; continue; } // a finished daily can't be replayed or changed
+    const v = (d && d[k]) || p;
+    if (!v || typeof v !== 'object') continue;
+    const e = { name: str(v.name, 28), t: int(v.t, 9e15) };
+    if (typeof v.score === 'number') {
+      Object.assign(e, { score: int(v.score, 100000), correct: int(v.correct, 1000), wrong: int(v.wrong, 5000), avg: int(v.avg, 600000), grid: str(v.grid, 600) });
+    } else e.started = int(v.started, 9e15) || Date.now();
+    out[k] = e;
+  }
+  return out;
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!RURL || !RTOK) return res.status(503).json({ ok: false, error: 'Database not connected' });
+  try {
+    if (req.method === 'GET') {
+      const flat = (await redis(['HGETALL', KEY])) || [];
+      const players = [];
+      for (let i = 0; i < flat.length; i += 2) {
+        try { players.push({ id: flat[i], v: JSON.parse(flat[i + 1]) }); } catch (e) {}
+      }
+      return res.status(200).json({ ok: true, players });
+    }
+    if (req.method === 'POST') {
+      let b = req.body;
+      if (typeof b === 'string') b = JSON.parse(b || '{}');
+      const secret = String((b && b.secret) || '');
+      if (!/^[a-f0-9]{32,64}$/.test(secret)) return res.status(400).json({ ok: false, error: 'Bad player key' });
+      const id = crypto.createHash('sha256').update(secret).digest('hex').slice(0, 20);
+      const prevRaw = await redis(['HGET', KEY, id]);
+      let prev = {};
+      try { prev = prevRaw ? JSON.parse(prevRaw) : {}; } catch (e) {}
+      const d = (b && b.doc) || {};
+      const doc = {
+        name: str(d.name, 28) || prev.name || 'Player',
+        best: cleanBest(d.best || prev.best),
+        daily: cleanDaily(d.daily, prev.daily),
+        updated: Date.now(),
+      };
+      await redis(['HSET', KEY, id, JSON.stringify(doc)]);
+      return res.status(200).json({ ok: true, id });
+    }
+    res.setHeader('Allow', 'GET, POST');
+    return res.status(405).json({ ok: false, error: 'Method not allowed' });
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: String((e && e.message) || e) });
+  }
+};
