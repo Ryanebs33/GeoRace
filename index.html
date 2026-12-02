@@ -39,14 +39,38 @@ main{max-width:1240px;margin:0 auto;padding:clamp(14px,2.5vw,28px) max(3vw,14px)
 .hero .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .htext{position:relative;padding:clamp(22px,4vw,44px);max-width:640px}
 .kick{display:inline-block;font:600 13px Inter,system-ui,sans-serif;color:#fff;background:#ffffff26;border:1px solid #ffffff40;padding:5px 12px;border-radius:99px;margin-bottom:12px;backdrop-filter:blur(4px)}
-.hero h1{font-size:clamp(38px,6.2vw,64px);line-height:1;margin:0 0 8px;text-wrap:balance;color:#fff;text-shadow:0 2px 18px #0a1a4a66}
-.hero p{color:#e4ecfb;margin:0;font-size:17px;text-shadow:0 1px 10px #0a1a4a80}
+.hero h1{font-size:clamp(38px,6.2vw,64px);line-height:1;margin:0 0 8px;text-wrap:balance;color:#fff;text-shadow:0 2px 18px #0a2a6a59}
+.hero p{display:inline-block;color:#fff;margin:0;font-size:16px;font-weight:500;background:#1d4fa3c7;padding:6px 12px;border-radius:10px;backdrop-filter:blur(4px)}
 .clouds .cl1{animation:drift 38s linear infinite alternate}.clouds .cl2{animation:drift 30s linear infinite alternate-reverse}
 @keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(60px)}}
 .pin{animation:bob 3.2s ease-in-out infinite}.pin.p2{animation-delay:-1.6s}
 @keyframes bob{50%{transform:translateY(-6px)}}
 #setup{position:relative;isolation:isolate}
-.topo-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.6}
+.topo-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:none}
+body.light .topo-bg{display:block}
+.topo-bg .c{fill:none;stroke:#5f8cc4;stroke-opacity:.4;stroke-width:1}
+.topo-bg .ix{fill:none;stroke:#3f71b3;stroke-opacity:.5;stroke-width:1.7}
+.topo-bg .gr{stroke:#3f71b3;stroke-opacity:.16;stroke-width:1;stroke-dasharray:3 6}
+.topo-bg text{fill:#3f71b3;fill-opacity:.55;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.04em}
+.topo-bg .el{fill:#3f71b3;fill-opacity:.6;font-size:10px;paint-order:stroke;stroke:#edf3f9;stroke-width:4px}
+body.light{--bg:#edf3f9;--panel:#ffffffe8;--panel2:#f2f6fc;--line:#d3ddec;--ink:#14203d;--mute:#5a6987;background:#edf3f9}
+body.light .top{background:#ffffffd9;backdrop-filter:blur(8px);border-color:#d3ddec;position:relative;z-index:2}
+body.light .brand svg [stroke]{stroke:#14203d}
+body.light .primary{background:#1d4fa3;color:#fff;border-color:#1d4fa3}body.light .primary:hover{background:#173f86}
+body.light .seg button[aria-pressed=true]{background:#1d4fa3;color:#fff;border-color:#1d4fa3}
+body.light button:hover{border-color:#9fb6da}
+body.light .tcard,body.light .set,body.light .ustats,body.light .panel,body.light .daily{box-shadow:0 10px 28px -16px #1d3a7055;backdrop-filter:blur(5px)}
+body.light .tcard input{background:#fff;border-color:#c9d5e8}
+body.light .tile{background:#f5f8fd;border-color:#dfe6f2}
+body.light .bar .tr{background:#e6edf7;border-color:#d8e1ef}
+body.light .daily{background:linear-gradient(180deg,#dde9fb,#ffffffe8);border-color:#b7cbeb}
+body.light .dhalf{background:#fff;border-color:#d8e2f1}
+body.light .dk{color:#1d4fa3}
+body.light .lbt tr.me td{background:#e4edfb}
+body.light .chip{background:#fff}
+body.light .hero{border-color:#b7cbeb;box-shadow:0 22px 44px -26px #1d3a7088}
+body.light .free{color:#3f5579}
+body.light .set:hover{border-color:#9fb6da}
 .set h3 svg,.dk svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:6px}
 .set h3{display:flex;align-items:center}
 .set{transition:border-color .2s,transform .2s}.set:hover{border-color:#4f5f92;transform:translateY(-1px)}
@@ -241,40 +265,41 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="light">
+<svg class="topo-bg" id="topoBg" aria-hidden="true"></svg>
 <header class="top">
  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#eef1f8" stroke-width="2"/><path d="M3 16h26M16 3c-5 4-5 22 0 26M16 3c5 4 5 22 0 26" fill="none" stroke="#eef1f8" stroke-width="1.6"/><circle cx="21" cy="11" r="3.2" fill="#ff6a5a"/></svg>Geo Race</div>
  <button id="btnRecords" class="ghost">Records</button>
  <button id="btnSound" class="ghost" aria-pressed="true">Sound on</button>
 </header>
 <main>
- <section id="setup"><svg class="topo-bg" id="topoBg" aria-hidden="true"></svg>
+ <section id="setup">
   <div class="hero">
    <svg class="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
-     <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22397a"/><stop offset=".55" stop-color="#4a73c4"/><stop offset="1" stop-color="#8fb4ee"/></linearGradient>
+     <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3471c9"/><stop offset=".55" stop-color="#6fa9ec"/><stop offset="1" stop-color="#cfe6ff"/></linearGradient>
      <radialGradient id="gSun"><stop offset="0" stop-color="#ffd2a8"/><stop offset=".45" stop-color="#ff9b72"/><stop offset="1" stop-color="#ff9b72" stop-opacity="0"/></radialGradient>
-     <linearGradient id="gFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2238" stop-opacity="0"/><stop offset="1" stop-color="#1b2238"/></linearGradient>
-     <linearGradient id="gNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d4378"/><stop offset="1" stop-color="#1e2a4d"/></linearGradient>
+     <linearGradient id="gFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#edf3f9" stop-opacity="0"/><stop offset="1" stop-color="#edf3f9"/></linearGradient>
+     <linearGradient id="gNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f8ad0"/><stop offset="1" stop-color="#4b74ba"/></linearGradient>
      <clipPath id="cSky"><rect width="1200" height="420"/></clipPath>
     </defs>
     <rect width="1200" height="420" fill="url(#gSky)"/>
-    <g id="topoSky" clip-path="url(#cSky)" fill="none" stroke="#fff" stroke-opacity=".11" stroke-width="1.2"></g>
+    <g id="topoSky" clip-path="url(#cSky)" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="1.3"></g>
     <circle cx="930" cy="215" r="150" fill="url(#gSun)" opacity=".7"/><circle cx="930" cy="215" r="46" fill="#ffc29a"/>
     <g class="clouds" fill="#fff"><g class="cl1" opacity=".85"><ellipse cx="590" cy="150" rx="46" ry="16"/><ellipse cx="622" cy="138" rx="30" ry="18"/><ellipse cx="560" cy="142" rx="22" ry="12"/></g><g class="cl2" opacity=".7"><ellipse cx="700" cy="88" rx="38" ry="13"/><ellipse cx="726" cy="78" rx="24" ry="15"/></g></g>
     <path id="flight" d="M-60 300 C 220 70, 640 30, 1260 170" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" stroke-dasharray="2 11" stroke-linecap="round"/>
-    <path d="M0 290 L120 225 L210 262 L330 188 L450 255 L560 205 L700 265 L820 196 L960 245 L1080 210 L1200 250 V420 H0Z" fill="#6d8fd6" opacity=".55"/>
-    <path d="M0 330 L90 292 L200 318 L320 228 L420 298 L520 268 L640 318 L760 238 L860 298 L980 258 L1100 308 L1200 278 V420 H0Z" fill="#3e5a9e"/>
+    <path d="M0 290 L120 225 L210 262 L330 188 L450 255 L560 205 L700 265 L820 196 L960 245 L1080 210 L1200 250 V420 H0Z" fill="#a7c7f3" opacity=".8"/>
+    <path d="M0 330 L90 292 L200 318 L320 228 L420 298 L520 268 L640 318 L760 238 L860 298 L980 258 L1100 308 L1200 278 V420 H0Z" fill="#7ea6e3"/>
     <path d="M320 228 L301 246 L311 244 L320 254 L330 243 L341 248Z M760 238 L742 255 L752 253 L760 262 L769 252 L779 256Z M980 258 L966 271 L975 270 L981 277 L988 269 L995 272Z" fill="#eef3fb"/>
     <path d="M0 372 L150 322 L260 360 L380 300 L500 362 L640 330 L780 376 L900 318 L1040 364 L1200 330 V420 H0Z" fill="url(#gNear)"/>
-    <g id="topoGround" fill="none" stroke="#9fb8ec" stroke-opacity=".16" stroke-width="1"></g>
+    <g id="topoGround" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.1"></g>
     <rect y="330" width="1200" height="90" fill="url(#gFade)"/>
     <g class="pinA" transform="translate(180 -69)"><g class="pin"><path d="M380 300c0-12 9-20 20-20s20 8 20 20c0 15-20 32-20 32s-20-17-20-32z" transform="translate(-20 -58)" fill="#ff6a5a"/><circle cx="380" cy="262" r="6.5" fill="#fff"/></g></g>
     <g class="pin p2"><path d="M900 318c0-12 9-20 20-20s20 8 20 20c0 15-20 32-20 32s-20-17-20-32z" transform="translate(-20 -58)" fill="#3da2ff"/><circle cx="900" cy="280" r="6.5" fill="#fff"/></g>
     <g id="plane"><path d="M-22 -3 L8 -3 L18 -16 L24 -16 L19 -3 L30 -3 Q36 0 30 3 L19 3 L24 16 L18 16 L8 3 L-22 3 L-27 11 L-32 11 L-29 0 L-32 -11 L-27 -11 Z" fill="#fff"/><animateMotion dur="16s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#flight"/></animateMotion></g>
     <g transform="translate(1100 82)" class="compass"><circle r="34" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><path d="M0 -28 L7 0 L0 28 L-7 0Z" fill="#fff" fill-opacity=".85"/><path d="M0 -28 L7 0 L-7 0Z" fill="#ff6a5a"/><text y="-40" text-anchor="middle" fill="#fff" fill-opacity=".8" font-size="13" font-family="Inter,sans-serif" font-weight="700">N</text></g>
    </svg>
-   <div class="htext"><div class="kick">Geography against the clock</div><h1 id="heroT">Find the countries</h1><p id="heroP">Right answer passes the clock. Wrong costs 5 seconds.</p></div>
+   <div class="htext"><div class="kick">Geography against the clock</div><h1 id="heroT">Find the countries</h1><p id="heroP">+100 right · −20 wrong · −50 skip</p></div>
   </div>
   <div class="chal hidden" id="chal"></div>
   <div class="solo-card hidden" id="soloCard"><div class="tcard" style="--c:var(--b)"><label for="ns">Username</label><input id="ns" maxlength="28" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username"><div class="hist" id="hs"></div></div></div>
@@ -459,7 +484,7 @@ async function loadFlags(){for(const u of['https://cdn.jsdelivr.net/npm/country-
  flags='emoji'}
 function showFlag(c){const v=$('#flagv');v.classList.remove('ok');v.innerHTML=flags==='emoji'?`<div class="card"><div class="emo">${emoji(c.a2)}</div></div>`:`<div class="card"><img alt="Flag to identify" src="${flags[c.a3]}"></div>`}
 function updateStart(){const b=$('#btnStart'),fl=settings.mode==='flags',ready=fl?!!flags:!!world,solo=settings.play==='solo';$('#setPool').classList.toggle('hidden',fl);
- $('#teams').classList.toggle('hidden',solo);$('#soloCard').classList.toggle('hidden',!solo);$('#dailyCard').classList.toggle('hidden',!solo);$('#freeH').classList.toggle('hidden',!solo);queueUserStats();if(solo){clearTimeout(updateStart.t);updateStart.t=setTimeout(renderDaily,250)}$('#setWin').classList.toggle('hidden',solo);$('#rulesSolo').classList.toggle('hidden',!solo);$('#rulesDuo').classList.toggle('hidden',solo);$('#clkH').textContent=solo?'Clock':'Clock per team';$('#heroP').textContent=solo?'Wrong answers cost 5 seconds.':'Right answer passes the clock. Wrong costs 5 seconds.';$('#btnRecords').textContent=solo?'Leaderboard':'Records';
+ $('#teams').classList.toggle('hidden',solo);$('#soloCard').classList.toggle('hidden',!solo);$('#dailyCard').classList.toggle('hidden',!solo);$('#freeH').classList.toggle('hidden',!solo);queueUserStats();if(solo){clearTimeout(updateStart.t);updateStart.t=setTimeout(renderDaily,250)}$('#setWin').classList.toggle('hidden',solo);$('#rulesSolo').classList.toggle('hidden',!solo);$('#rulesDuo').classList.toggle('hidden',solo);$('#clkH').textContent=solo?'Clock':'Clock per team';$('#heroP').textContent=solo?'+100 right · −20 wrong · −50 skip':'Right answer passes the clock · wrong −20 and 5s';$('#btnRecords').textContent=solo?'Leaderboard':'Records';
  $('#heroT').textContent=solo?(fl?'Name the flags':'Find the countries'):'Team duel';
  b.disabled=!ready;b.textContent=ready?(solo?(chal?'Take the challenge':'Start practice run'):'Start the duel'):fl?'Loading flags…':(world===false?'Map unavailable':'Loading map…');
  if(!fl&&world===false){$('#poolNote').innerHTML='<span class="err">Map failed to load. Try reopening, or play flags.</span>';return}
@@ -493,7 +518,7 @@ let G=null,raf=null,lastTick=0,lastBeep=null;
 const PEN_WRONG=20,PEN_SKIP=50;
 const fmt=ms=>{const s=Math.max(0,ms)/1000;if(s<10)return s.toFixed(1);const t=Math.ceil(s-.05);return t>=60?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):String(t)};
 const fmtS=ms=>(ms/1000).toFixed(1)+'s';
-function show(id){if(id==='setup')setTimeout(queueUserStats,0);['setup','game','results','records'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
+function show(id){document.body.classList.toggle('light',id==='setup'||id==='records');if(id==='setup')setTimeout(queueUserStats,0);['setup','game','results','records'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function startGame(names,opt={}){const solo=names.length===1,seed=opt.seed||Math.floor(Math.random()*2176782335+1).toString(36),r=solo?rng(parseInt(seed,36)):Math.random;
  const M=opt.mode||settings.mode,T=opt.time||settings.time,PL=opt.pool||settings.pool;
@@ -723,7 +748,13 @@ function topo(el,centers,step,rings,amp){if(!el)return;let h='';centers.forEach(
  h+=`<path d="${d}Z"/>`}});el.innerHTML=h}
 topo($('#topoSky'),[[220,40,1.3],[1040,380,4.1]],30,9,.09);
 topo($('#topoGround'),[[620,430,2.2]],22,7,.07);
-{const bg=$('#topoBg');if(bg){bg.setAttribute('viewBox','0 0 1200 2200');bg.setAttribute('preserveAspectRatio','xMidYMin slice');bg.innerHTML='<g fill="none" stroke="#8fa6dd" stroke-opacity=".09" stroke-width="1.3" id="tbg"></g>';topo($('#tbg'),[[120,900,.7],[1100,1500,3.3],[600,2150,5.1]],34,12,.1)}}
+{const bg=$('#topoBg');if(bg){const W=1600,H=1000;bg.setAttribute('viewBox',`0 0 ${W} ${H}`);bg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  let h='';for(let x=100;x<W;x+=200)h+=`<line class="gr" x1="${x}" y1="0" x2="${x}" y2="${H}"/><text x="${x+6}" y="${H-14}">${(81-x/200).toFixed(0)}°W</text>`;
+  for(let y=120;y<H;y+=200)h+=`<line class="gr" x1="0" y1="${y}" x2="${W}" y2="${y}"/><text x="12" y="${y-6}">${(46-y/200).toFixed(0)}°N</text>`;
+  [[260,300,.7,15],[1240,720,3.3,17],[860,40,5.1,10],[1500,120,2.2,8],[120,960,1.4,9]].forEach(([cx,cy,sd,n])=>{for(let i=1;i<=n;i++){const r=i*30;let d='',lx=0,ly=0;
+   for(let k=0;k<=96;k++){const t=k/96*Math.PI*2,rr=r*(1+.11*Math.sin(3*t+sd+i*.3)+.07*Math.sin(5*t+2*sd-i*.25)+.05*Math.cos(2*t+sd*3));const px=cx+rr*Math.cos(t),py=cy+rr*.7*Math.sin(t);d+=(k?'L':'M')+px.toFixed(1)+' '+py.toFixed(1);if(k===12){lx=px;ly=py}}
+   const ix=i%5===0;h+=`<path class="${ix?'ix':'c'}" d="${d}Z"/>`;if(ix)h+=`<text class="el" x="${lx.toFixed(0)}" y="${ly.toFixed(0)}">${(n-i+1)*100+200}</text>`}});
+  bg.innerHTML=h}}
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){const am=document.querySelector('#plane animateMotion');if(am)am.remove();const pl=$('#plane');if(pl)pl.setAttribute('transform','translate(560 92) rotate(-6)')}
 {const sc=document.querySelector('.hero .scene'),mq=matchMedia('(max-width: 600px)');const f=()=>sc&&sc.setAttribute('preserveAspectRatio',mq.matches?'xMaxYMax slice':'xMidYMax slice');f();mq.addEventListener&&mq.addEventListener('change',f)}
 /* ---------- username stats (all past solo games, any device) ---------- */
