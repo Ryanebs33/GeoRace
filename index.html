@@ -118,9 +118,12 @@ body.light .set:hover{border-color:#9fb6da}
 .stage{position:relative;margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 40%,#2f4478,var(--ocean) 75%);height:clamp(260px,52vh,560px)}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block}
 #map .grat{fill:none;stroke:#ffffff14;vector-effect:non-scaling-stroke}
-#land path{fill:var(--land);stroke:#22305a;stroke-width:.6;vector-effect:non-scaling-stroke;transition:fill .35s}
+#land path{fill:var(--land);stroke:#22305a;stroke-width:.6;vector-effect:non-scaling-stroke}
 #land path.o{fill:var(--land2)}
-#land path.t{fill:var(--team);stroke:#fff;stroke-width:1.2;filter:drop-shadow(0 0 6px var(--team))}
+#land path.t{fill:var(--team);stroke:#fff;stroke-width:1.2}
+#land path.halo{fill:none;stroke:var(--team);stroke-width:10;stroke-opacity:.4;stroke-linejoin:round}
+#map.pop{animation:mpop .22s ease-out}
+@keyframes mpop{from{opacity:.55;transform:scale(1.025)}to{opacity:1;transform:none}}
 #land path.ok{fill:var(--good);stroke:#fff}
 #ring circle{fill:none;stroke:var(--team);stroke-width:2.5}
 #ring circle.p{animation:pulse 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
@@ -281,7 +284,7 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
  body.playing .ans .ps,body.playing .ans .go{grid-column:auto;grid-row:auto;min-height:48px;padding:0 12px;font-size:15px}
  body.playing .ans .go{font-size:17px}
  body.playing .ans input{height:48px;font-size:17px;padding:0 12px}
- body.playing .tries{flex:none;margin-top:0;min-height:0;font-size:13px}body.playing .tries:empty{display:none}
+ body.playing .tries{flex:none;margin-top:0;min-height:18px;height:18px;overflow:hidden;flex-wrap:nowrap;white-space:nowrap;font-size:13px}
  body.playing .sug{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;width:100%;padding:6px;bottom:calc(100% + 6px)}
  body.playing .sug li{flex:none;padding:8px 12px;border-radius:99px;background:#2c3859;font-size:15px}
  body.playing .sug li small{display:none}
@@ -477,17 +480,15 @@ function ringPos(){if(!ringInfo){gRing.innerHTML='';return}const x=ringInfo.cx*v
  if(!gRing.firstChild)gRing.innerHTML='<circle r="20"/><circle class="p" r="20"/>';for(const c of gRing.children){c.setAttribute('cx',x);c.setAttribute('cy',y)}
  gRing.style.display=(ringInfo.bw*view.k<24&&ringInfo.bh*view.k<24)?'':'none'}
 function focus(a3,animate=true){target=a3;
- gLand.querySelectorAll('.t').forEach(p=>p.classList.remove('t'));
+ gLand.querySelectorAll('.t').forEach(p=>p.classList.remove('t'));gLand.querySelectorAll('.halo').forEach(p=>p.remove());
  let to={k:1,x:0,y:0};ringInfo=null;
- if(a3&&world&&world.has(a3)&&pathGen){const f=world.get(a3);const el=gLand.querySelector(`[data-a="${a3}"]`);if(el){el.classList.remove('ok');el.classList.add('t');el.parentNode.appendChild(el)}
+ if(a3&&world&&world.has(a3)&&pathGen){const f=world.get(a3);const el=gLand.querySelector(`[data-a="${a3}"]`);if(el){el.classList.remove('ok');el.classList.add('t');el.parentNode.appendChild(el);const hl=document.createElementNS('http://www.w3.org/2000/svg','path');hl.setAttribute('class','halo');hl.setAttribute('d',el.getAttribute('d'));el.parentNode.insertBefore(hl,el)}
   const[[x0,y0],[x1,y1]]=pathGen.bounds(f.main);const bw=Math.max(x1-x0,1),bh=Math.max(y1-y0,1),cx=(x0+x1)/2,cy=(y0+y1)/2;
   const k=Math.max(1,Math.min(7,.3*W/bw,.3*H/bh));let x=W/2-k*cx,y=H/2-k*cy;x=Math.min(0,Math.max(W-k*W,x));y=Math.min(0,Math.max(H-k*H,y));to={k,x,y};ringInfo={cx,cy,bw,bh};gRing.innerHTML=''}
  if(anim)cancelAnimationFrame(anim);
- if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){setT(to);return}
- const from={...view},t0=performance.now(),D=700;
- const step=n=>{let p=Math.min(1,(n-t0)/D);p=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
-  const k=Math.exp(Math.log(from.k)+(Math.log(to.k)-Math.log(from.k))*p);setT({k,x:from.x+(to.x-from.x)*p,y:from.y+(to.y-from.y)*p});if(p<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
-const ro=new ResizeObserver(()=>draw());ro.observe(svg);
+ setT(to);
+ if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){svg.classList.remove('pop');anim=requestAnimationFrame(()=>svg.classList.add('pop'))}}
+const ro=new ResizeObserver(()=>{if(svg.clientWidth!==W||svg.clientHeight!==H)draw()});ro.observe(svg);
 {const vv=window.visualViewport,root=document.documentElement;const fit=()=>{const h=vv?vv.height:innerHeight,t=vv?vv.offsetTop:0;root.style.setProperty('--vvh',h+'px');root.style.setProperty('--vvt',t+'px')};
  fit();if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}addEventListener('resize',fit);
  document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='guess'&&document.body.classList.contains('playing'))setTimeout(()=>{fit();if(innerWidth<=760)window.scrollTo(0,0)},60)})}
