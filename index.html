@@ -197,6 +197,8 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 .overlay .box{text-align:center}
 .overlay .big{font:700 clamp(80px,18vw,160px)/1 "Barlow Condensed",Inter,system-ui,sans-serif}
 .overlay .sub{font:600 20px Inter;color:var(--mute);margin-top:8px}
+.overlay .how{font:700 clamp(22px,4.6vw,30px)/1.2 Inter,system-ui,sans-serif;color:var(--ink);max-width:560px;margin:0 auto 8px;text-wrap:balance}
+.overlay .pts3{font:600 15px Inter,system-ui,sans-serif;color:var(--mute);margin-bottom:18px}
 .overlay .sub b{color:var(--team)}
 .overlay .row{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
 /* results */
@@ -559,9 +561,14 @@ function startGame(names,opt={}){const solo=names.length===1,seed=opt.seed||Math
  names.forEach((n,i)=>{$(`#p${i} .nm span`).textContent=n;renderPod(i)});
  show('game');requestAnimationFrame(draw);setActive(G.active);focus(null,false);$('#guess').value='';$('#guess').focus({preventScroll:true});
  countdown()}
+function timeWords(sec){return sec%60?sec+' seconds':sec===60?'1 minute':(sec/60)+' minutes'}
+function explainer(){const fl=G.mode==='flags',what=fl?'flags':'highlighted countries',tw=timeWords(G.time);
+ if(G.solo)return`Name as many ${what} as you can in ${tw}`;
+ return`Name the ${fl?'flag':'highlighted country'} to pass the clock. Each team gets ${tw}${G.win==='points'?'. Most points wins':', and the first to run out loses'}`}
 function countdown(){const t=G.teams[G.active];let n=3;const ov=$('#ov'),box=$('#ovBox');ov.classList.remove('hidden');
- const paint=()=>{box.innerHTML=`<div class="big num">${n||'Go'}</div><div class="sub">${G.solo?(G.daily?`Daily challenge #${dailyNo(G.daily)} · one try`:G.chal?`Target: <b>${G.chal.toLocaleString()}</b>`:`Good luck, <b>${esc(t.name)}</b>`):`Coin toss: <b>${esc(t.name)}</b> starts`}</div>`};paint();tone(600,.1,'sine',.05);
- const iv=setInterval(()=>{n--;paint();if(n>0)tone(600,.1,'sine',.05);else{sfx.go();clearInterval(iv);setTimeout(()=>{ov.classList.add('hidden');nextCountry();G.running=true;lastTick=performance.now();loop();$('#guess').focus()},450)}},800)}
+ const how=`<div class="how">${esc(explainer())}</div><div class="pts3">+100 right · −20 wrong · −50 skip</div>`;
+ const paint=()=>{box.innerHTML=how+`<div class="big num">${n||'Go'}</div><div class="sub">${G.solo?(G.daily?`Daily challenge #${dailyNo(G.daily)} · one try`:G.chal?`Target: <b>${G.chal.toLocaleString()}</b>`:`Good luck, <b>${esc(t.name)}</b>`):`Coin toss: <b>${esc(t.name)}</b> starts`}</div>`};paint();tone(600,.1,'sine',.05);
+ const iv=setInterval(()=>{n--;paint();if(n>0)tone(600,.1,'sine',.05);else{sfx.go();clearInterval(iv);setTimeout(()=>{ov.classList.add('hidden');nextCountry();G.running=true;lastTick=performance.now();loop();$('#guess').focus()},450)}},1000)}
 function setActive(i){G.active=i;document.documentElement.style.setProperty('--team',i?'var(--b)':'var(--a)');[0,1].forEach(j=>$('#p'+j).classList.toggle('on',j===i));{const n=G.teams[i].name;$('#turn').textContent=G.solo?(G.daily?'Daily #'+dailyNo(G.daily):G.chal?'Target '+G.chal.toLocaleString():'Solo run'):n+(/s$/i.test(n)?"' turn":"'s turn")}}
 function renderPod(i){const t=G.teams[i],p=$('#p'+i);p.querySelector('.clk').textContent=fmt(t.clock);p.querySelector('.pts b').textContent=t.score.toLocaleString();p.classList.toggle('low',t.clock<10000)}
 function nextCountry(){if(G.n>=G.deck.length){G.n=0;G.deck.sort(()=>Math.random()-.5)}const c=G.deck[G.n++];G.cur={c,team:G.active,t:0,wrong:[]};$('#rnd').textContent='Country '+G.n;$('#tries').innerHTML='';$('#guess').value='';closeSug();if(G.mode==='flags')showFlag(c);else focus(c.a3,true)}
