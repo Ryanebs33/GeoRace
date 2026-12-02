@@ -663,9 +663,9 @@ const DAY0=Date.UTC(2026,11,1);
 function todayKey(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}}
 function dailyNo(k){const[y,m,d]=k.slice(0,10).split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-DAY0)/864e5)+1}
 function dailyCfg(date,mode){const key=mode==='flags'?date+'-flags':date;let h=2166136261;for(const ch of 'georace-'+key){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
- return{key,date,no:dailyNo(date),mode,time:60,pool:'std',seed:(h||1).toString(36)}}
+ return{key,date,no:dailyNo(date),mode,time:date>='2026-12-02'?90:60,pool:'std',seed:(h||1).toString(36)}}
 function cfgFromKey(k){return dailyCfg(k.slice(0,10),k.endsWith('-flags')?'flags':'map')}
-function dailyLabel(c){return(c.mode==='flags'?'Name the flag':'Find on the map')+' · 1-minute clock'}
+function dailyLabel(c){return(c.mode==='flags'?'Name the flag':'Find on the map')+' · '+fmtLen(c.time)+' clock'}
 const Daily={me:null,
  local(){try{return JSON.parse(localStorage.getItem('geoduel.daily')||'{}')||{}}catch(e){return{}}},
  setLocal(k,v){const o=this.local();o[k]=v;const ks=Object.keys(o).sort();while(ks.length>120)delete o[ks.shift()];try{localStorage.setItem('geoduel.daily',JSON.stringify(o))}catch(e){}},
