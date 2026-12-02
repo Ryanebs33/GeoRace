@@ -3,6 +3,8 @@ const crypto = require('crypto');
 const RURL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const KEY = 'georace:players';
+const UKEY = 'georace:users';
+const MAX_RUNS = 300;
 
 async function redis(cmd) {
   const r = await fetch(RURL, {
@@ -46,10 +48,34 @@ function cleanDaily(d, prev) {
   return out;
 }
 
+function userSlug(n) {
+  return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+}
+const CONTS = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'];
+function cleanRun(r) {
+  if (!r || typeof r !== 'object') return null;
+  const kind = ['daily', 'practice', 'challenge'].includes(r.kind) ? r.kind : 'practice';
+  const cont = {};
+  for (const c of CONTS) { const v = (r.cont && r.cont[c]) || [0, 0]; cont[c] = [int(v[0], 1000), int(v[1], 1000)]; }
+  const run = { t: int(r.t, 9e15) || Date.now(), kind, mode: r.mode === 'flags' ? 'flags' : 'map', time: int(r.time, 600),
+    score: int(r.score, 100000), correct: int(r.correct, 1000), wrong: int(r.wrong, 5000), passes: int(r.passes, 1000),
+    avg: int(r.avg, 600000), fast: int(r.fast, 600000), streak: int(r.streak, 1000), cont };
+  if (kind === 'daily' && /^\d{4}-\d{2}-\d{2}(-flags)?$/.test(String(r.d || ''))) run.d = r.d;
+  return run;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!RURL || !RTOK) return res.status(503).json({ ok: false, error: 'Database not connected' });
   try {
+    if (req.method === 'GET' && req.query && req.query.user) {
+      const k = userSlug(req.query.user);
+      if (!k) return res.status(400).json({ ok: false, error: 'Bad username' });
+      const raw = await redis(['HGET', UKEY, k]);
+      let user = null;
+      try { user = raw ? JSON.parse(raw) : null; } catch (e) {}
+      return res.status(200).json({ ok: true, user });
+    }
     if (req.method === 'GET') {
       const flat = (await redis(['HGETALL', KEY])) || [];
       const players = [];
@@ -61,6 +87,21 @@ module.exports = async (req, res) => {
     if (req.method === 'POST') {
       let b = req.body;
       if (typeof b === 'string') b = JSON.parse(b || '{}');
+      if (b && (b.action === 'run' || b.action === 'import')) {
+        const name = str(b.name, 28), k = userSlug(name);
+        if (!k) return res.status(400).json({ ok: false, error: 'Bad username' });
+        const raw = await redis(['HGET', UKEY, k]);
+        let user = null;
+        try { user = raw ? JSON.parse(raw) : null; } catch (e) {}
+        if (b.action === 'import' && user && user.runs && user.runs.length) return res.status(200).json({ ok: true, skipped: true });
+        user = user && Array.isArray(user.runs) ? user : { name, created: Date.now(), runs: [] };
+        user.name = name;
+        const add = (b.action === 'run' ? [b.run] : Array.isArray(b.runs) ? b.runs.slice(0, MAX_RUNS) : []).map(cleanRun).filter(Boolean);
+        user.runs = user.runs.concat(add).sort((x, y) => x.t - y.t).slice(-MAX_RUNS);
+        user.updated = Date.now();
+        await redis(['HSET', UKEY, k, JSON.stringify(user)]);
+        return res.status(200).json({ ok: true, user });
+      }
       const secret = String((b && b.secret) || '');
       if (!/^[a-f0-9]{32,64}$/.test(secret)) return res.status(400).json({ ok: false, error: 'Bad player key' });
       const id = crypto.createHash('sha256').update(secret).digest('hex').slice(0, 20);

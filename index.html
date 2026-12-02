@@ -125,6 +125,18 @@ main{max-width:1240px;margin:0 auto;padding:clamp(14px,2.5vw,28px) max(3vw,14px)
 .lbt tr.me td{background:#34436e}
 .lbt .rk{color:var(--mute);width:2.5em}
 .pb{color:var(--good);font-weight:600}
+.ustats{max-width:980px;margin:14px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 20px}
+.ushead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ushead h3{margin:0;font:700 28px/1.1 "Barlow Condensed",Inter,system-ui,sans-serif}
+.ustats .tiles{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));margin:12px 0 4px}
+.uscols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+.weak{color:var(--a);font-weight:600}
+.more summary{cursor:pointer;font:600 14px Inter,system-ui,sans-serif;color:var(--b);padding:8px 0;min-height:36px}
+.more[open] summary{margin-bottom:4px}
+.spark{display:flex;align-items:flex-end;gap:5px;height:118px;padding:6px 0;border-bottom:1px solid var(--line)}
+.spark i{flex:1;max-width:26px;background:var(--b);border-radius:4px 4px 0 0;min-height:4px}
+.spark i.f,.legend i.f{background:var(--a)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--b);margin-right:5px}
 .daily{max-width:980px;margin:18px auto 0;background:linear-gradient(180deg,#2c3d6b,var(--panel));border:1px solid #4a6aa8;border-radius:18px;padding:18px 20px}
 .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .dhalf{background:#1f2946;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -219,6 +231,8 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
  .dact{align-items:stretch;width:100%}
  .hero{min-height:320px}.compass,.cl1,.pinA{display:none}
  .dgrid{grid-template-columns:minmax(0,1fr)}
+ .uscols{grid-template-columns:minmax(0,1fr)}
+ .ustats .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ustats .tile{padding:8px 9px}.ustats .tile .v{font-size:21px}.ustats .tile .l{font-size:12px}
  .dhalf .dact{align-items:stretch}
  .board.solo{grid-template-columns:minmax(0,1fr)}
  .sug li{padding:8px 10px}
@@ -263,7 +277,8 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
    <div class="htext"><div class="kick">Geography against the clock</div><h1 id="heroT">Find the countries</h1><p id="heroP">Right answer passes the clock. Wrong costs 5 seconds.</p></div>
   </div>
   <div class="chal hidden" id="chal"></div>
-  <div class="solo-card hidden" id="soloCard"><div class="tcard" style="--c:var(--b)"><label for="ns">Your name</label><input id="ns" maxlength="28" autocomplete="off" placeholder="Your name"><div class="hist" id="hs"></div></div></div>
+  <div class="solo-card hidden" id="soloCard"><div class="tcard" style="--c:var(--b)"><label for="ns">Username</label><input id="ns" maxlength="28" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username"><div class="hist" id="hs"></div></div></div>
+  <div class="ustats hidden" id="userStats"></div>
   <div class="daily hidden" id="dailyCard"></div>
   <div class="free hidden" id="freeH">Practice</div>
   <div class="teams" id="teams">
@@ -369,6 +384,9 @@ const ApiDB={id:null,secret:null,
   this.secret=s;const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));this.id=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,20);
   const r=await timeout(fetch(API,{cache:'no-store'}),8000);const j=await r.json();return !!(j&&j.ok)}catch(e){return false}},
  async all(){const r=await fetch(API,{cache:'no-store'});const j=await r.json();if(!j.ok)throw new Error(j.error||'api');return j.players.map(p=>({id:p.id,exists:true,data:()=>p.v}))},
+ isApi:true,
+ async user(name){const r=await fetch(API+'?user='+encodeURIComponent(name),{cache:'no-store'});const j=await r.json();if(!j.ok)throw new Error(j.error||'api');return j.user},
+ async post(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.error||'api');return j.user||null},
  collection(){const me=this;return{get:async()=>{const docs=await me.all();return{docs,size:docs.length,empty:!docs.length}},
   doc:id=>({get:async()=>{const d=(await me.all()).find(x=>x.id===id);return d||{id,exists:false,data:()=>undefined}},
    set:async doc=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:me.secret,doc})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw{code:'invalid_argument',message:j.error||'write failed'}}})}}
@@ -441,7 +459,7 @@ async function loadFlags(){for(const u of['https://cdn.jsdelivr.net/npm/country-
  flags='emoji'}
 function showFlag(c){const v=$('#flagv');v.classList.remove('ok');v.innerHTML=flags==='emoji'?`<div class="card"><div class="emo">${emoji(c.a2)}</div></div>`:`<div class="card"><img alt="Flag to identify" src="${flags[c.a3]}"></div>`}
 function updateStart(){const b=$('#btnStart'),fl=settings.mode==='flags',ready=fl?!!flags:!!world,solo=settings.play==='solo';$('#setPool').classList.toggle('hidden',fl);
- $('#teams').classList.toggle('hidden',solo);$('#soloCard').classList.toggle('hidden',!solo);$('#dailyCard').classList.toggle('hidden',!solo);$('#freeH').classList.toggle('hidden',!solo);if(solo){clearTimeout(updateStart.t);updateStart.t=setTimeout(renderDaily,250)}$('#setWin').classList.toggle('hidden',solo);$('#rulesSolo').classList.toggle('hidden',!solo);$('#rulesDuo').classList.toggle('hidden',solo);$('#clkH').textContent=solo?'Clock':'Clock per team';$('#heroP').textContent=solo?'Wrong answers cost 5 seconds.':'Right answer passes the clock. Wrong costs 5 seconds.';$('#btnRecords').textContent=solo?'Leaderboard':'Records';
+ $('#teams').classList.toggle('hidden',solo);$('#soloCard').classList.toggle('hidden',!solo);$('#dailyCard').classList.toggle('hidden',!solo);$('#freeH').classList.toggle('hidden',!solo);queueUserStats();if(solo){clearTimeout(updateStart.t);updateStart.t=setTimeout(renderDaily,250)}$('#setWin').classList.toggle('hidden',solo);$('#rulesSolo').classList.toggle('hidden',!solo);$('#rulesDuo').classList.toggle('hidden',solo);$('#clkH').textContent=solo?'Clock':'Clock per team';$('#heroP').textContent=solo?'Wrong answers cost 5 seconds.':'Right answer passes the clock. Wrong costs 5 seconds.';$('#btnRecords').textContent=solo?'Leaderboard':'Records';
  $('#heroT').textContent=solo?(fl?'Name the flags':'Find the countries'):'Team duel';
  b.disabled=!ready;b.textContent=ready?(solo?(chal?'Take the challenge':'Start practice run'):'Start the duel'):fl?'Loading flags…':(world===false?'Map unavailable':'Loading map…');
  if(!fl&&world===false){$('#poolNote').innerHTML='<span class="err">Map failed to load. Try reopening, or play flags.</span>';return}
@@ -474,7 +492,7 @@ $('#n0').oninput=$('#n1').oninput=refreshSetupHist;
 let G=null,raf=null,lastTick=0,lastBeep=null;
 const fmt=ms=>{const s=Math.max(0,ms)/1000;if(s<10)return s.toFixed(1);const t=Math.ceil(s-.05);return t>=60?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):String(t)};
 const fmtS=ms=>(ms/1000).toFixed(1)+'s';
-function show(id){['setup','game','results','records'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
+function show(id){if(id==='setup')setTimeout(queueUserStats,0);['setup','game','results','records'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function startGame(names,opt={}){const solo=names.length===1,seed=opt.seed||Math.floor(Math.random()*2176782335+1).toString(36),r=solo?rng(parseInt(seed,36)):Math.random;
  const M=opt.mode||settings.mode,T=opt.time||settings.time,PL=opt.pool||settings.pool;
@@ -608,7 +626,7 @@ async function endSolo(){if(G.daily)return endDaily();const t=G.teams[0],s=stats
  const rec=JSON.parse(JSON.stringify(Store.solo||{games:[]}));rec.name=t.name;rec.updated=now;
  rec.games.push({board,mode:G.mode,time:G.time,t:now,score:t.score,correct:s.correct,wrong:s.wrong,passes:s.passes,avg:Math.round(s.avg),fast:s.fast?Math.round(s.fast.t):0,streak:s.streak,cont:s.cont,seed:G.seed,chal:G.chal||0});
  if(rec.games.length>400)rec.games=rec.games.slice(-400);
- Store.putSolo(rec);
+ Store.putSolo(rec);UserStats.add(t.name,[runOf(G.chal?'challenge':'practice',s,t)]);
  const code=`ch-${G.mode[0]}-${G.pool[0]}-${G.time}-${G.seed}-${t.score}`,link=SHARE_URL+'#'+code;
  const txt=`🌍 Geo Race solo · ${boardLabel(board)}\n${t.score.toLocaleString()} pts · ${s.correct} ${G.mode==='flags'?'flags':'countries'} · avg ${s.correct?fmtS(s.avg):'–'} per answer\nCan you beat me? Same ${G.mode==='flags'?'flags':'countries'}, same order:\n${link}`;
  const runs=soloRuns(board),avgScore=Math.round(runs.reduce((a,g)=>a+g.score,0)/runs.length);
@@ -677,7 +695,7 @@ async function renderDaily(){const el=$('#dailyCard');if(!el)return;const date=t
  cs2.forEach(c=>{const h=el.querySelector(`.dhalf[data-k="${c.key}"]`),sb=h.querySelector('.dShare');if(sb)sb.onclick=()=>{const e=Daily.entry(c.key),t=dailyText(c,e),box=h.querySelector('.dShareBox');box.innerHTML=shareBox(t,'Share your result');wireShare(box,t);sb.remove()}});
  const all=await LB.all();cs2.forEach(c=>{const b=el.querySelector(`.dhalf[data-k="${c.key}"] .dBoard`);if(b)b.innerHTML=dailyTable(dailyRows(all,c.key))})}
 async function startDaily(mode){const c=dailyCfg(todayKey(),mode);if(c.mode==='flags'?!flags:!world)return;const nm=$('#ns').value.trim();
- if(!nm){$('#ns').focus();$('#hs').innerHTML='<span class="err">Add your name first</span>';$('#ns').scrollIntoView({block:'center'});return}
+ if(!nm){$('#ns').focus();$('#hs').innerHTML='<span class="err">Add a username first</span>';$('#ns').scrollIntoView({block:'center'});return}
  try{localStorage.setItem('geoduel.player',nm)}catch(e){}
  if(Store.ready)await Store.ready;await Daily.loadMe();if(Daily.entry(c.key)){renderDaily();return}
  Daily.save(c.key,{name:nm,started:Date.now()});
@@ -686,7 +704,7 @@ async function endDaily(){const t=G.teams[0],s=stats(t),c=cfgFromKey(G.daily),no
  const e={name:t.name,score:t.score,correct:s.correct,wrong:s.wrong,avg:Math.round(s.avg),grid:gridOf(s.seen),t:now};
  const rec=JSON.parse(JSON.stringify(Store.solo||{games:[]}));rec.name=t.name;rec.updated=now;
  rec.games.push({board:'daily',daily:c.key,mode:G.mode,time:G.time,t:now,score:t.score,correct:s.correct,wrong:s.wrong,passes:s.passes,avg:e.avg,fast:s.fast?Math.round(s.fast.t):0,streak:s.streak,cont:s.cont});
- if(rec.games.length>400)rec.games=rec.games.slice(-400);Store.putSolo(rec);
+ if(rec.games.length>400)rec.games=rec.games.slice(-400);Store.putSolo(rec);UserStats.add(t.name,[runOf('daily',s,t,{d:c.key})]);
  const txt=dailyText(c,e),other=dailyCfg(c.date,c.mode==='flags'?'map':'flags'),otherDone=!!Daily.entry(other.key);
  setTimeout(async()=>{
  $('#results').innerHTML=`<div class="banner"><div class="k">Daily challenge #${c.no} · ${esc(dailyLabel(c))}</div><h1><span style="color:var(--b)">${t.score.toLocaleString()}</span> points</h1><p>${esc(t.name)} · <span id="dRank">posting your score…</span></p></div>
@@ -707,6 +725,48 @@ topo($('#topoGround'),[[620,430,2.2]],22,7,.07);
 {const bg=$('#topoBg');if(bg){bg.setAttribute('viewBox','0 0 1200 2200');bg.setAttribute('preserveAspectRatio','xMidYMin slice');bg.innerHTML='<g fill="none" stroke="#8fa6dd" stroke-opacity=".09" stroke-width="1.3" id="tbg"></g>';topo($('#tbg'),[[120,900,.7],[1100,1500,3.3],[600,2150,5.1]],34,12,.1)}}
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){const am=document.querySelector('#plane animateMotion');if(am)am.remove();const pl=$('#plane');if(pl)pl.setAttribute('transform','translate(560 92) rotate(-6)')}
 {const sc=document.querySelector('.hero .scene'),mq=matchMedia('(max-width: 600px)');const f=()=>sc&&sc.setAttribute('preserveAspectRatio',mq.matches?'xMaxYMax slice':'xMidYMax slice');f();mq.addEventListener&&mq.addEventListener('change',f)}
+/* ---------- username stats (all past solo games, any device) ---------- */
+const UserStats={
+ lsAll(){try{return JSON.parse(localStorage.getItem('geoduel.users')||'{}')||{}}catch(e){return{}}},
+ lsPut(k,u){const o=this.lsAll();o[k]=u;try{localStorage.setItem('geoduel.users',JSON.stringify(o))}catch(e){}},
+ async get(name){const k=slug(name);if(Store.ready)await Store.ready;
+  try{if(Store.db&&Store.db.isApi)return await timeout(Store.db.user(name),10000);
+   if(Store.db){const g=await timeout(Store.db.collection('users').doc(k).get(),10000);return g.exists?JSON.parse(JSON.stringify(g.data()||{})):null}}catch(e){}
+  return this.lsAll()[k]||null},
+ async add(name,runs,importing){const k=slug(name);if(!k||!runs.length)return null;if(Store.ready)await Store.ready;
+  try{if(Store.db&&Store.db.isApi)return await Store.db.post(importing?{action:'import',name,runs}:{action:'run',name,run:runs[0]});
+   if(Store.db){const ref=Store.db.collection('users').doc(k);let u=null;try{const g=await timeout(ref.get(),10000);if(g.exists)u=JSON.parse(JSON.stringify(g.data()||{}))}catch(e){}
+    if(importing&&u&&u.runs&&u.runs.length)return u;u=u&&Array.isArray(u.runs)?u:{name,created:Date.now(),runs:[]};u.name=name;u.runs=u.runs.concat(runs).sort((a,b)=>a.t-b.t).slice(-300);u.updated=Date.now();await ref.set(u);return u}}catch(e){}
+  const u=this.lsAll()[k]||{name,created:Date.now(),runs:[]};if(importing&&u.runs.length)return u;u.name=name;u.runs=u.runs.concat(runs).slice(-300);this.lsPut(k,u);return u}
+};
+function runOf(kind,s,t,extra){return Object.assign({t:Date.now(),kind,mode:G.mode,time:G.time,score:t.score,correct:s.correct,wrong:s.wrong,passes:s.passes,avg:Math.round(s.avg),fast:s.fast?Math.round(s.fast.t):0,streak:s.streak,cont:s.cont},extra||{})}
+function dayShift(k,n){const[y,m,d]=k.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)+n*864e5).toISOString().slice(0,10)}
+function userAgg(runs){const A={games:runs.length,cont:{}};CONTS.forEach(c=>A.cont[c]=[0,0]);let c=0,w=0,tt=0;
+ const bm=runs.filter(r=>r.mode==='map'),bf=runs.filter(r=>r.mode==='flags');A.bestMap=bm.length?Math.max(...bm.map(r=>r.score)):null;A.bestFlags=bf.length?Math.max(...bf.map(r=>r.score)):null;
+ runs.forEach(r=>{c+=r.correct||0;w+=r.wrong||0;tt+=(r.avg||0)*(r.correct||0);CONTS.forEach(k=>{const v=(r.cont||{})[k];if(v){A.cont[k][0]+=v[0];A.cont[k][1]+=v[1]}})});
+ A.named=c;A.acc=c+w?c/(c+w):0;A.avg=c?tt/c:0;A.avgScore=runs.length?Math.round(runs.reduce((a,r)=>a+r.score,0)/runs.length):0;
+ const fs=runs.map(r=>r.fast).filter(x=>x>0);A.fast=fs.length?Math.min(...fs):0;A.streak=Math.max(0,...runs.map(r=>r.streak||0));
+ A.best=bestCont(A.cont);let wk=null,wr=2;CONTS.forEach(k=>{const[a,n]=A.cont[k];if(n>=3&&a/n<wr){wr=a/n;wk=k}});A.weak=wk!==A.best?wk:null;
+ const days=new Set(runs.filter(r=>r.kind==='daily'&&r.d).map(r=>r.d.slice(0,10)));A.dailies=runs.filter(r=>r.kind==='daily').length;
+ let d=todayKey();if(!days.has(d))d=dayShift(d,-1);let st=0;while(days.has(d)){st++;d=dayShift(d,-1)}A.dstreak=st;
+ A.recent=runs.slice(-14);A.since=runs.length?runs[0].t:null;return A}
+let usTimer=null,usSeq=0;
+async function renderUserStats(){const el=$('#userStats');if(!el)return;const name=$('#ns').value.trim();if(settings.play!=='solo'||!name){el.classList.add('hidden');return}
+ const my=++usSeq;el.classList.remove('hidden');if(!el.innerHTML)el.innerHTML='<p class="note">Loading stats…</p>';
+ let u=await UserStats.get(name);if(my!==usSeq)return;
+ if((!u||!u.runs||!u.runs.length)&&Store.solo&&Store.solo.games&&Store.solo.games.length&&slug(Store.solo.name||'')===slug(name)){
+  const runs=Store.solo.games.map(g=>({t:g.t,kind:g.board==='daily'?'daily':g.chal?'challenge':'practice',d:g.daily,mode:g.mode,time:g.time,score:g.score,correct:g.correct,wrong:g.wrong,passes:g.passes,avg:g.avg,fast:g.fast,streak:g.streak,cont:g.cont}));
+  u=await UserStats.add(name,runs,true)||u;if(my!==usSeq)return}
+ const runs=(u&&u.runs)||[];
+ if(!runs.length){el.innerHTML=`<div class="ushead"><h3>${esc(name)}</h3><span class="note">New player</span></div>`;return}
+ const A=userAgg(runs),mx=Math.max(100,...A.recent.map(r=>r.score));
+ el.innerHTML=`<div class="ushead"><h3>${esc((u&&u.name)||name)}</h3><span class="note">${A.games} game${A.games>1?'s':''}${A.since?' since '+new Date(A.since).toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}</span></div>
+ <div class="tiles">${tile(A.bestMap!==null?A.bestMap.toLocaleString():'–','Best · map')}${tile(A.bestFlags!==null?A.bestFlags.toLocaleString():'–','Best · flags')}${tile(A.avgScore.toLocaleString(),'Avg score')}${tile(A.named.toLocaleString(),'Named')}
+ ${tile(Math.round(A.acc*100)+'%','Accuracy')}${tile(A.dstreak?A.dstreak+' day'+(A.dstreak>1?'s':''):'–','Daily streak')}</div>
+ <details class="more"><summary>More stats</summary><div class="tiles">${tile(A.avg?fmtS(A.avg):'–','Avg guess')}${tile(A.fast?fmtS(A.fast):'–','Fastest')}${tile(A.streak,'Best streak')}${tile(A.dailies,'Dailies played')}</div><div class="uscols"><div><div class="sec">Continents${A.weak?` <span class="weak">· work on ${esc(A.weak)}</span>`:''}</div>${contBars(A.cont,A.best,(k,n)=>n?Math.round(k/n*100)+'%':'–')}</div>
+ <div><div class="sec">Recent scores</div><div class="spark">${A.recent.map(r=>`<i class="${r.mode==='flags'?'f':''}" style="height:${Math.max(4,r.score/mx*100)}%" title="${r.score}"></i>`).join('')}</div><div class="legend"><span><i></i>Map</span><span><i class="f"></i>Flags</span></div></div></div></details>`}
+function queueUserStats(){clearTimeout(usTimer);usTimer=setTimeout(renderUserStats,450)}
+
 /* ---------- boot ---------- */
 $('#btnStart').onclick=()=>{if(settings.play==='solo'){if(settings.mode==='flags'?!flags:!world)return;const nm=$('#ns').value.trim()||'Player';try{localStorage.setItem('geoduel.player',nm)}catch(e){}return startGame([nm],chal?{seed:chal.seed,chal:chal.score}:{})}const n=[$('#n0').value.trim()||'Team 1',$('#n1').value.trim()||'Team 2'];if(slug(n[0])===slug(n[1])){$('#poolNote').innerHTML='<span class="err">Give the two teams different names.</span>';return}if(settings.mode==='flags'?!flags:!world)return;startGame(n)};
 try{$('#ns').value=localStorage.getItem('geoduel.player')||''}catch(e){}
@@ -714,7 +774,7 @@ renderChal();refreshSetupHist();Store.ready=Store.init();
 updateStart();
 loadWorld().then(ok=>{if(!ok)world=false;updateStart();draw()});
 loadFlags().then(updateStart);
-Store.ready.then(()=>Daily.loadMe()).then(()=>{if(settings.play==='solo')renderDaily();if(wantDaily)setTimeout(()=>$('#dailyCard').scrollIntoView({block:'start'}),300)});
+$('#ns').addEventListener('input',queueUserStats);Store.ready.then(()=>{queueUserStats();return Daily.loadMe()}).then(()=>{if(settings.play==='solo')renderDaily();if(wantDaily)setTimeout(()=>$('#dailyCard').scrollIntoView({block:'start'}),300)});
 }
 </script>
 </body>
