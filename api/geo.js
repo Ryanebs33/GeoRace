@@ -76,6 +76,16 @@ module.exports = async (req, res) => {
       const flat = (await redis(['HGETALL', 'georace:daily:' + dk])) || [];
       const entries = [];
       for (let i = 0; i < flat.length; i += 2) { try { entries.push(Object.assign({ id: flat[i] }, JSON.parse(flat[i + 1]))); } catch (e) {} }
+      // Include scores saved the older way (per browser) before names were tracked, once per name.
+      const seen = new Set(entries.map((e) => e.id));
+      const pflat = (await redis(['HGETALL', KEY])) || [];
+      for (let i = 0; i < pflat.length; i += 2) {
+        try {
+          const v = JSON.parse(pflat[i + 1]); const e = v.daily && v.daily[dk];
+          const id = e && userSlug(e.name || v.name);
+          if (e && typeof e.score === 'number' && id && !seen.has(id)) { seen.add(id); entries.push(Object.assign({ id }, e, { name: e.name || v.name })); }
+        } catch (e) {}
+      }
       return res.status(200).json({ ok: true, entries });
     }
     if (req.method === 'GET' && req.query && req.query.user) {
@@ -104,7 +114,15 @@ module.exports = async (req, res) => {
         if (b.action === 'dstart') {
           const added = await redis(['HSETNX', hk, k, JSON.stringify({ name, started: Date.now() })]);
           await redis(['EXPIRE', hk, 60 * 60 * 24 * 45]);
-          if (added === 1) return res.status(200).json({ ok: true, started: true });
+          if (added === 1) {
+            // A score saved the older way today under this name still counts as today's try.
+            const pflat = (await redis(['HGETALL', KEY])) || [];
+            for (let i = 0; i < pflat.length; i += 2) {
+              try { const v = JSON.parse(pflat[i + 1]); const e = v.daily && v.daily[dk];
+                if (e && typeof e.score === 'number' && userSlug(e.name || v.name) === k) { await redis(['HSET', hk, k, JSON.stringify(Object.assign({}, e, { name }))]); return res.status(200).json({ ok: true, played: e }); } } catch (e) {}
+            }
+            return res.status(200).json({ ok: true, started: true });
+          }
           let prev = null; try { prev = JSON.parse(await redis(['HGET', hk, k])); } catch (e) {}
           return res.status(200).json({ ok: true, played: prev || { name } });
         }
