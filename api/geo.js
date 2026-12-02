@@ -5,6 +5,7 @@ const RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOK
 const KEY = 'georace:players';
 const UKEY = 'georace:users';
 const MAX_RUNS = 300;
+const DKEY = /^\d{4}-\d{2}-\d{2}(-flags)?$/;
 
 async function redis(cmd) {
   const r = await fetch(RURL, {
@@ -69,6 +70,14 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!RURL || !RTOK) return res.status(503).json({ ok: false, error: 'Database not connected' });
   try {
+    if (req.method === 'GET' && req.query && req.query.daily) {
+      const dk = String(req.query.daily);
+      if (!DKEY.test(dk)) return res.status(400).json({ ok: false, error: 'Bad day' });
+      const flat = (await redis(['HGETALL', 'georace:daily:' + dk])) || [];
+      const entries = [];
+      for (let i = 0; i < flat.length; i += 2) { try { entries.push(Object.assign({ id: flat[i] }, JSON.parse(flat[i + 1]))); } catch (e) {} }
+      return res.status(200).json({ ok: true, entries });
+    }
     if (req.method === 'GET' && req.query && req.query.user) {
       const k = userSlug(req.query.user);
       if (!k) return res.status(400).json({ ok: false, error: 'Bad username' });
@@ -88,6 +97,25 @@ module.exports = async (req, res) => {
     if (req.method === 'POST') {
       let b = req.body;
       if (typeof b === 'string') b = JSON.parse(b || '{}');
+      if (b && (b.action === 'dstart' || b.action === 'dfinish')) {
+        const dk = String(b.key || ''), name = str(b.name, 28), k = userSlug(name);
+        if (!DKEY.test(dk) || !k) return res.status(400).json({ ok: false, error: 'Bad request' });
+        const hk = 'georace:daily:' + dk;
+        if (b.action === 'dstart') {
+          const added = await redis(['HSETNX', hk, k, JSON.stringify({ name, started: Date.now() })]);
+          await redis(['EXPIRE', hk, 60 * 60 * 24 * 45]);
+          if (added === 1) return res.status(200).json({ ok: true, started: true });
+          let prev = null; try { prev = JSON.parse(await redis(['HGET', hk, k])); } catch (e) {}
+          return res.status(200).json({ ok: true, played: prev || { name } });
+        }
+        let prev = null; try { prev = JSON.parse(await redis(['HGET', hk, k])); } catch (e) {}
+        if (prev && typeof prev.score === 'number') return res.status(200).json({ ok: true, kept: true });
+        const v = b.entry || {};
+        const e = { name, t: Date.now(), score: sint(v.score, 100000), correct: int(v.correct, 1000), wrong: int(v.wrong, 5000), avg: int(v.avg, 600000), grid: str(v.grid, 600) };
+        await redis(['HSET', hk, k, JSON.stringify(e)]);
+        await redis(['EXPIRE', hk, 60 * 60 * 24 * 45]);
+        return res.status(200).json({ ok: true, saved: true });
+      }
       if (b && (b.action === 'run' || b.action === 'import')) {
         const name = str(b.name, 28), k = userSlug(name);
         if (!k) return res.status(400).json({ ok: false, error: 'Bad username' });
