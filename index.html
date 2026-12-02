@@ -291,6 +291,7 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
 </style>
 </head>
 <body class="light">
+<input id="kbProxy" aria-hidden="true" tabindex="-1" autocomplete="off" style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none">
 <svg class="topo-bg" id="topoBg" aria-hidden="true"></svg>
 <header class="top">
  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#eef1f8" stroke-width="2"/><path d="M3 16h26M16 3c-5 4-5 22 0 26M16 3c5 4 5 22 0 26" fill="none" stroke="#eef1f8" stroke-width="1.6"/><circle cx="21" cy="11" r="3.2" fill="#ff6a5a"/></svg>Geo Race</div>
@@ -366,7 +367,7 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
   </div>
   <div class="stage"><svg id="map" role="img" aria-label="World map with the country to guess highlighted"><g id="zoom"><path class="grat" id="grat"/><g id="land"></g></g><g id="ring"></g></svg><div class="flagv hidden" id="flagv"></div><div class="flash" id="flash"></div></div>
   <form class="ans" id="ansForm" autocomplete="off">
-   <input id="guess" placeholder="Type a country…" aria-label="Your guess" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sug">
+   <input id="guess" enterkeyhint="go" placeholder="Type a country…" aria-label="Your guess" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sug">
    <button type="button" class="ps" id="btnPass">Skip −50</button>
    <button type="submit" class="go">Lock it in</button>
    <ul class="sug hidden" id="sug" role="listbox"></ul>
@@ -555,7 +556,7 @@ function startGame(names,opt={}){const solo=names.length===1,seed=opt.seed||Math
  G={solo,seed,daily:opt.daily||null,chal:opt.chal||0,pool:PL,teams:names.map((n,i)=>({name:n,key:slug(n),clock:T*1000,score:0,log:[]})),active:solo?0:Math.random()<.5?0:1,deck:p,n:0,cur:null,running:false,paused:false,over:false,win:settings.win,time:T,mode:M};
  $('#map').classList.toggle('hidden',G.mode==='flags');$('#flagv').classList.toggle('hidden',G.mode!=='flags');$('#flagv').innerHTML='';$('#guess').placeholder=G.mode==='flags'?'Whose flag is this?':'Type a country…';
  names.forEach((n,i)=>{$(`#p${i} .nm span`).textContent=n;renderPod(i)});
- show('game');requestAnimationFrame(draw);setActive(G.active);focus(null,false);
+ show('game');requestAnimationFrame(draw);setActive(G.active);focus(null,false);$('#guess').value='';$('#guess').focus({preventScroll:true});
  countdown()}
 function countdown(){const t=G.teams[G.active];let n=3;const ov=$('#ov'),box=$('#ovBox');ov.classList.remove('hidden');
  const paint=()=>{box.innerHTML=`<div class="big num">${n||'Go'}</div><div class="sub">${G.solo?(G.daily?`Daily challenge #${dailyNo(G.daily)} · one try`:G.chal?`Target: <b>${G.chal.toLocaleString()}</b>`:`Good luck, <b>${esc(t.name)}</b>`):`Coin toss: <b>${esc(t.name)}</b> starts`}</div>`};paint();tone(600,.1,'sine',.05);
@@ -586,6 +587,11 @@ function pause(on){if(!G||!G.running||G.over)return;G.paused=on;const ov=$('#ov'
  else{ov.classList.add('hidden');lastTick=performance.now();$('#guess').focus()}}
 function quit(){G.over=true;cancelAnimationFrame(raf);$('#ov').classList.add('hidden');show('setup');refreshSetupHist()}
 $('#btnPause').onclick=()=>pause(true);
+/* keep the phone keyboard up for the whole game */
+$('#game').addEventListener('mousedown',e=>{if(G&&G.running&&!G.over&&!e.target.closest('#guess,#btnPause'))e.preventDefault()});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#btnStart,.dPlay,#btnRe,#btnSame,#btnOther')){const p=$('#kbProxy');if(p)p.focus({preventScroll:true})}},true);
+$('#btnPass').addEventListener('click',()=>{if(G&&G.running&&!G.over)$('#guess').focus({preventScroll:true})});
+document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='guess'&&G&&G.running&&!G.paused&&!G.over)setTimeout(()=>{const a=document.activeElement;if(G&&G.running&&!G.paused&&!G.over&&(!a||a===document.body||a.tagName==='BUTTON'))$('#guess').focus({preventScroll:true})},0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G&&G.running&&!G.over){if(!$('#sug').classList.contains('hidden')&&!G.paused){closeSug();return}pause(!G.paused)}});
 $('#btnPass').onclick=pass;
 
@@ -601,7 +607,7 @@ function closeSug(){sugItems=[];$('#sug').classList.add('hidden');$('#guess').se
 $('#guess').addEventListener('input',e=>{sugItems=suggest(e.target.value);sugSel=0;renderSug()});
 $('#guess').addEventListener('keydown',e=>{if(!sugItems.length)return;if(e.key==='ArrowDown'){e.preventDefault();sugSel=(sugSel+1)%sugItems.length;renderSug()}else if(e.key==='ArrowUp'){e.preventDefault();sugSel=(sugSel-1+sugItems.length)%sugItems.length;renderSug()}else if(e.key==='Tab'){e.preventDefault();$('#guess').value=sugItems[sugSel].c.name;sugItems=suggest($('#guess').value);sugSel=0;renderSug()}});
 $('#sug').addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(!li)return;e.preventDefault();const s=sugItems[+li.dataset.i];closeSug();submit(s.c.name)});
-$('#ansForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#guess').value;if(sugItems.length&&!byNorm.has(norm(v))){const s=sugItems[sugSel];closeSug();submit(s.c.name)}else{closeSug();submit(v)}});
+$('#ansForm').addEventListener('submit',e=>{e.preventDefault();$('#guess').focus({preventScroll:true});const v=$('#guess').value;if(sugItems.length&&!byNorm.has(norm(v))){const s=sugItems[sugSel];closeSug();submit(s.c.name)}else{closeSug();submit(v)}});
 
 /* ---------- stats ---------- */
 function stats(t){const ok=t.log.filter(x=>x.res==='ok'),wrong=t.log.reduce((s,x)=>s+x.wrong,0)+(G.cur&&G.cur.team===G.teams.indexOf(t)?G.cur.wrong.length:0);
@@ -612,7 +618,7 @@ function stats(t){const ok=t.log.filter(x=>x.res==='ok'),wrong=t.log.reduce((s,x
  const tough=seen.filter(x=>x.wrong).sort((a,b)=>b.wrong-a.wrong)[0]||null;
  return{correct:ok.length,wrong,passes:t.log.filter(x=>x.res==='pass').length,acc:ok.length+wrong?ok.length/(ok.length+wrong):0,first:ok.length?ok.filter(x=>!x.wrong).length/ok.length:0,
   avg:ok.length?ok.reduce((s,x)=>s+x.t,0)/ok.length:0,fast,slow,streak,cont,best:bestCont(cont),seen,tough,left:t.clock,used:G.time*1000-t.clock}}
-async function endGame(){if(G.over)return;G.over=true;G.running=false;cancelAnimationFrame(raf);sfx.end();closeSug();if(G.solo)return endSolo();
+async function endGame(){if(G.over)return;$('#guess').blur();G.over=true;G.running=false;cancelAnimationFrame(raf);sfx.end();closeSug();if(G.solo)return endSolo();
  const S=G.teams.map(stats);let w;
  if(G.win==='clock'){w=G.teams[0].clock<=0?1:G.teams[1].clock<=0?0:(G.teams[0].score>=G.teams[1].score?0:1)}
  else{const a=G.teams[0],b=G.teams[1];w=a.score!==b.score?(a.score>b.score?0:1):a.clock!==b.clock?(a.clock>b.clock?0:1):-1}
