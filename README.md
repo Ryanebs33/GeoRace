@@ -13,3 +13,7 @@ A geography quiz game: find the highlighted country on the map or name the flag 
   which Vercel adds when an Upstash for Redis database is connected under the project's **Storage** tab.
 
 Check the scoreboard service at `/api/geo`: it should return `{"ok":true,...}`.
+
+## Credits
+
+Flag artwork from [country-flag-icons](https://github.com/catamphetamine/country-flag-icons) (MIT licence), built into `index.html`.
