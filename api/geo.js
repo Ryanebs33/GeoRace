@@ -18,6 +18,7 @@ async function redis(cmd) {
 }
 
 const int = (v, max) => (Number.isFinite(+v) ? Math.max(0, Math.min(max, Math.round(+v))) : 0);
+const sint = (v, max) => (Number.isFinite(+v) ? Math.max(-max, Math.min(max, Math.round(+v))) : 0);
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 function cleanBest(b) {
@@ -26,7 +27,7 @@ function cleanBest(b) {
   for (const k of Object.keys(b).slice(0, 60)) {
     if (!/^(map|flags)-(std|all)-\d{2,3}$/.test(k)) continue;
     const v = b[k] || {};
-    out[k] = { score: int(v.score, 100000), correct: int(v.correct, 1000), avg: int(v.avg, 600000), t: int(v.t, 9e15) };
+    out[k] = { score: sint(v.score, 100000), correct: int(v.correct, 1000), avg: int(v.avg, 600000), t: int(v.t, 9e15) };
   }
   return out;
 }
@@ -41,7 +42,7 @@ function cleanDaily(d, prev) {
     if (!v || typeof v !== 'object') continue;
     const e = { name: str(v.name, 28), t: int(v.t, 9e15) };
     if (typeof v.score === 'number') {
-      Object.assign(e, { score: int(v.score, 100000), correct: int(v.correct, 1000), wrong: int(v.wrong, 5000), avg: int(v.avg, 600000), grid: str(v.grid, 600) });
+      Object.assign(e, { score: sint(v.score, 100000), correct: int(v.correct, 1000), wrong: int(v.wrong, 5000), avg: int(v.avg, 600000), grid: str(v.grid, 600) });
     } else e.started = int(v.started, 9e15) || Date.now();
     out[k] = e;
   }
@@ -58,7 +59,7 @@ function cleanRun(r) {
   const cont = {};
   for (const c of CONTS) { const v = (r.cont && r.cont[c]) || [0, 0]; cont[c] = [int(v[0], 1000), int(v[1], 1000)]; }
   const run = { t: int(r.t, 9e15) || Date.now(), kind, mode: r.mode === 'flags' ? 'flags' : 'map', time: int(r.time, 600),
-    score: int(r.score, 100000), correct: int(r.correct, 1000), wrong: int(r.wrong, 5000), passes: int(r.passes, 1000),
+    score: sint(r.score, 100000), correct: int(r.correct, 1000), wrong: int(r.wrong, 5000), passes: int(r.passes, 1000),
     avg: int(r.avg, 600000), fast: int(r.fast, 600000), streak: int(r.streak, 1000), cont };
   if (kind === 'daily' && /^\d{4}-\d{2}-\d{2}(-flags)?$/.test(String(r.d || ''))) run.d = r.d;
   return run;

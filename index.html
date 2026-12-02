@@ -296,14 +296,14 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
   <div class="start"><button class="primary" id="btnStart" disabled>Loading map…</button><div class="note" id="poolNote">Loading…</div></div>
   <div class="rules hidden" id="rulesSolo">
    <div><b>Correct</b>+100</div>
-   <div><b>Wrong</b>−5 seconds</div>
-   <div><b>Pass</b>−5 seconds</div>
+   <div><b>Wrong</b>−20, −5 seconds</div>
+   <div><b>Skip</b>−50, −5 seconds</div>
    <div><b>Share</b>Friends get the same countries</div>
   </div>
   <div class="rules" id="rulesDuo">
    <div><b>Correct</b>+100, clock switches</div>
-   <div><b>Wrong</b>−5 seconds</div>
-   <div><b>Pass</b>−5 seconds</div>
+   <div><b>Wrong</b>−20, −5 seconds</div>
+   <div><b>Skip</b>−50, −5 seconds</div>
    <div><b>Game over</b>A clock hits zero</div>
   </div>
  </section>
@@ -317,7 +317,7 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
   <div class="stage"><svg id="map" role="img" aria-label="World map with the country to guess highlighted"><g id="zoom"><path class="grat" id="grat"/><g id="land"></g></g><g id="ring"></g></svg><div class="flagv hidden" id="flagv"></div><div class="flash" id="flash"></div></div>
   <form class="ans" id="ansForm" autocomplete="off">
    <input id="guess" placeholder="Type a country…" aria-label="Your guess" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sug">
-   <button type="button" class="ps" id="btnPass">Pass −5s</button>
+   <button type="button" class="ps" id="btnPass">Skip −50</button>
    <button type="submit" class="go">Lock it in</button>
    <ul class="sug hidden" id="sug" role="listbox"></ul>
   </form>
@@ -445,8 +445,8 @@ settings.play='solo'; // always open in solo; team mode is one tap away
 const SHARE_URL=location.origin+location.pathname;
 const TIMES=[45,60,90,120,180,300];
 let chal=null;const wantDaily=location.hash==='#daily';if(wantDaily)settings.play='solo';
-{const m=/^#ch-([mf])-([sa])-(\d{2,3})-([a-z0-9]{1,8})(?:-(\d{1,6}))?$/.exec(location.hash||'');
- if(m&&TIMES.includes(+m[3])){settings.mode=m[1]==='f'?'flags':'map';settings.pool=m[2]==='a'?'all':'std';settings.time=+m[3];settings.play='solo';chal={seed:m[4],score:+(m[5]||0)}}}
+{const m=/^#ch-([mf])-([sa])-(\d{2,3})-([a-z0-9]{1,8})(?:-(n?\d{1,6}))?$/.exec(location.hash||'');
+ if(m&&TIMES.includes(+m[3])){settings.mode=m[1]==='f'?'flags':'map';settings.pool=m[2]==='a'?'all':'std';settings.time=+m[3];settings.play='solo';chal={seed:m[4],score:m[5]?(m[5][0]==='n'?-m[5].slice(1):+m[5]):0}}}
 function seg(id,key){const el=$(id);const mark=()=>el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===String(settings[key])));mark();
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;settings[key]=key==='time'?+b.dataset.v:b.dataset.v;mark();try{localStorage.setItem('geoduel.settings',JSON.stringify(settings))}catch(e){}if(chal){chal=null;renderChal()}updateStart();refreshSetupHist()}}
 seg('#sPlay','play');seg('#sMode','mode');seg('#sTime','time');seg('#sPool','pool');seg('#sWin','win');
@@ -490,6 +490,7 @@ $('#n0').oninput=$('#n1').oninput=refreshSetupHist;
 
 /* ---------- game ---------- */
 let G=null,raf=null,lastTick=0,lastBeep=null;
+const PEN_WRONG=20,PEN_SKIP=50;
 const fmt=ms=>{const s=Math.max(0,ms)/1000;if(s<10)return s.toFixed(1);const t=Math.ceil(s-.05);return t>=60?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):String(t)};
 const fmtS=ms=>(ms/1000).toFixed(1)+'s';
 function show(id){if(id==='setup')setTimeout(queueUserStats,0);['setup','game','results','records'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
@@ -522,11 +523,11 @@ function submit(text){if(!G||!G.running||G.paused||G.over)return;const raw=text.
   if(G.mode==='flags')$('#flagv').classList.add('ok');else{const el=gLand.querySelector(`[data-a="${c.a3}"]`);if(el){el.classList.remove('t');el.classList.add('ok');setTimeout(()=>el.classList.remove('ok'),900)}}
   renderPod(G.active);lastBeep=null;setActive(G.solo?0:1-G.active);nextCountry();$('#guess').focus();return}
  if(cur.wrong.includes(c.name)){flash('Already tried '+c.name);$('#guess').select();return}
- sfx.bad();cur.wrong.push(c.name);t.clock-=5000;floatTxt(G.active,'−5s','var(--bad)');const p=$('#p'+G.active);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');
+ sfx.bad();cur.wrong.push(c.name);t.clock-=5000;t.score-=PEN_WRONG;floatTxt(G.active,`−${PEN_WRONG} · −5s`,'var(--bad)');const p=$('#p'+G.active);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');
  $('#tries').innerHTML=cur.wrong.map(n=>`<s>${esc(n)}</s>`).join('');$('#guess').value='';closeSug();
  if(t.clock<=0){t.clock=0;renderPod(G.active);return endGame()}renderPod(G.active)}
-function pass(){if(!G||!G.running||G.paused||G.over)return;const t=G.teams[G.active];sfx.bad();t.log.push({a3:G.cur.c.a3,cont:G.cur.c.cont,res:'pass',t:G.cur.t,wrong:G.cur.wrong.length});flash('Passed: it was '+G.cur.c.name);
- t.clock-=5000;floatTxt(G.active,'−5s','var(--bad)');if(t.clock<=0){t.clock=0;renderPod(G.active);return endGame()}renderPod(G.active);nextCountry();$('#guess').focus()}
+function pass(){if(!G||!G.running||G.paused||G.over)return;const t=G.teams[G.active];sfx.bad();t.log.push({a3:G.cur.c.a3,cont:G.cur.c.cont,res:'pass',t:G.cur.t,wrong:G.cur.wrong.length});flash('Skipped: it was '+G.cur.c.name);
+ t.clock-=5000;t.score-=PEN_SKIP;floatTxt(G.active,`−${PEN_SKIP} · −5s`,'var(--bad)');if(t.clock<=0){t.clock=0;renderPod(G.active);return endGame()}renderPod(G.active);nextCountry();$('#guess').focus()}
 function pause(on){if(!G||!G.running||G.over)return;G.paused=on;const ov=$('#ov');
  if(on){ov.classList.remove('hidden');$('#ovBox').innerHTML=`<div class="big num" style="font-size:72px">Paused</div><div class="sub">Clock stopped</div><div class="row"><button class="primary" id="btnResume">Resume</button><button id="btnQuit">${G.daily?'Give up':'Quit'}</button></div>`;$('#btnResume').onclick=()=>pause(false);$('#btnQuit').onclick=quit;$('#btnResume').focus()}
  else{ov.classList.add('hidden');lastTick=performance.now();$('#guess').focus()}}
@@ -578,7 +579,7 @@ function renderResults(S,w,out){const T=G.teams,col=['var(--a)','var(--b)'];
   return`<div class="rcard" style="--c:${col[i]}"><div class="rhead"><h2>${esc(t.name)}${i===w?'<span class="tag">Winner</span>':''}</h2><div class="sc">${t.score.toLocaleString()}<small>pts</small></div></div>
   <div class="tiles">${tile(s.correct,'Countries named')}${tile(Math.round(s.acc*100)+'%','Accuracy',`${s.wrong} wrong guess${s.wrong===1?'':'es'}`)}${tile(s.correct?fmtS(s.avg):'–','Avg guess time')}
   ${tile(s.fast?fmtS(s.fast.t):'–','Fastest',s.fast?esc(byA3[s.fast.a3].name):'')}${tile(s.slow?fmtS(s.slow.t):'–','Slowest',s.slow?esc(byA3[s.slow.a3].name):'')}${tile(s.streak,'Best clean streak','right first time')}
-  ${tile(Math.round(s.first*100)+'%','First-try rate')}${tile(s.passes,'Passes')}${tile(fmtS(s.left),'Clock left',s.tough?'Toughest: '+esc(byA3[s.tough.a3].name):'')}</div>
+  ${tile(Math.round(s.first*100)+'%','First-try rate')}${tile(s.passes,'Skips')}${tile(fmtS(s.left),'Clock left',s.tough?'Toughest: '+esc(byA3[s.tough.a3].name):'')}</div>
   <div class="sec">Best known continents</div>${contBars(s.cont,s.best,(k,n)=>n?`${k} / ${n}`:'–')}
   <div class="sec">Named</div><div class="chips">${named.map(x=>`<span>${esc(byA3[x.a3].name)}<em>${fmtS(x.t)}</em></span>`).join('')||'<span>None this time</span>'}</div>
   ${miss.length?`<div class="sec">Missed</div><div class="chips">${miss.map(x=>`<span class="x">${esc(byA3[x.a3].name)}</span>`).join('')}</div>`:''}
@@ -617,7 +618,7 @@ function lbTable(rows){if(rows===null)return'<p class="note">Scoreboard unavaila
 function statBlock(s){const named=s.seen.filter(x=>x.res==='ok'),miss=s.seen.filter(x=>x.res!=='ok');
  return`<div class="tiles">${tile(s.correct,'Countries named')}${tile(Math.round(s.acc*100)+'%','Accuracy',`${s.wrong} wrong guess${s.wrong===1?'':'es'}`)}${tile(s.correct?fmtS(s.avg):'–','Avg guess time')}
   ${tile(s.fast?fmtS(s.fast.t):'–','Fastest',s.fast?esc(byA3[s.fast.a3].name):'')}${tile(s.slow?fmtS(s.slow.t):'–','Slowest',s.slow?esc(byA3[s.slow.a3].name):'')}${tile(s.streak,'Best clean streak','right first time')}
-  ${tile(Math.round(s.first*100)+'%','First-try rate')}${tile(s.passes,'Passes')}${tile(s.tough?esc(byA3[s.tough.a3].name):'–','Toughest',s.tough?`${s.tough.wrong} wrong`:'')}</div>
+  ${tile(Math.round(s.first*100)+'%','First-try rate')}${tile(s.passes,'Skips')}${tile(s.tough?esc(byA3[s.tough.a3].name):'–','Toughest',s.tough?`${s.tough.wrong} wrong`:'')}</div>
   <div class="sec">Best known continents</div>${contBars(s.cont,s.best,(k,n)=>n?`${k} / ${n}`:'–')}
   <div class="sec">Named</div><div class="chips">${named.map(x=>`<span>${esc(byA3[x.a3].name)}<em>${fmtS(x.t)}</em></span>`).join('')||'<span>None this time</span>'}</div>
   ${miss.length?`<div class="sec">Missed</div><div class="chips">${miss.map(x=>`<span class="x">${esc(byA3[x.a3].name)}</span>`).join('')}</div>`:''}`}
@@ -627,7 +628,7 @@ async function endSolo(){if(G.daily)return endDaily();const t=G.teams[0],s=stats
  rec.games.push({board,mode:G.mode,time:G.time,t:now,score:t.score,correct:s.correct,wrong:s.wrong,passes:s.passes,avg:Math.round(s.avg),fast:s.fast?Math.round(s.fast.t):0,streak:s.streak,cont:s.cont,seed:G.seed,chal:G.chal||0});
  if(rec.games.length>400)rec.games=rec.games.slice(-400);
  Store.putSolo(rec);UserStats.add(t.name,[runOf(G.chal?'challenge':'practice',s,t)]);
- const code=`ch-${G.mode[0]}-${G.pool[0]}-${G.time}-${G.seed}-${t.score}`,link=SHARE_URL+'#'+code;
+ const code=`ch-${G.mode[0]}-${G.pool[0]}-${G.time}-${G.seed}-${t.score<0?'n'+(-t.score):t.score}`,link=SHARE_URL+'#'+code;
  const txt=`🌍 Geo Race solo · ${boardLabel(board)}\n${t.score.toLocaleString()} pts · ${s.correct} ${G.mode==='flags'?'flags':'countries'} · avg ${s.correct?fmtS(s.avg):'–'} per answer\nCan you beat me? Same ${G.mode==='flags'?'flags':'countries'}, same order:\n${link}`;
  const runs=soloRuns(board),avgScore=Math.round(runs.reduce((a,g)=>a+g.score,0)/runs.length);
  const pbTxt=prevBest===null?'First run on this setup':t.score>prevBest?`<span class="pb">New personal best</span> · previous ${prevBest.toLocaleString()}`:`Personal best ${prevBest.toLocaleString()}`;
@@ -708,7 +709,7 @@ async function endDaily(){const t=G.teams[0],s=stats(t),c=cfgFromKey(G.daily),no
  const txt=dailyText(c,e),other=dailyCfg(c.date,c.mode==='flags'?'map':'flags'),otherDone=!!Daily.entry(other.key);
  setTimeout(async()=>{
  $('#results').innerHTML=`<div class="banner"><div class="k">Daily challenge #${c.no} · ${esc(dailyLabel(c))}</div><h1><span style="color:var(--b)">${t.score.toLocaleString()}</span> points</h1><p>${esc(t.name)} · <span id="dRank">posting your score…</span></p></div>
- <div class="res one"><div class="rcard" style="--c:var(--b)"><div class="rhead"><h2>${esc(t.name)}</h2><div class="sc">${t.score.toLocaleString()}<small>pts</small></div></div><div class="grid">${esc(e.grid)}</div><p class="note" style="text-align:left;margin:0 0 6px">🟩 first try · 🟨 after a miss · 🟥 pass · ⬛ time up</p>${statBlock(s)}</div>
+ <div class="res one"><div class="rcard" style="--c:var(--b)"><div class="rhead"><h2>${esc(t.name)}</h2><div class="sc">${t.score.toLocaleString()}<small>pts</small></div></div><div class="grid">${esc(e.grid)}</div><p class="note" style="text-align:left;margin:0 0 6px">🟩 first try · 🟨 after a miss · 🟥 skip · ⬛ time up</p>${statBlock(s)}</div>
  <div>${shareBox(txt,'Share your result')}<div class="panel"><h3>Today's top 10 · ${c.mode==='flags'?'flags':'map'}</h3><div id="lbBox"><p class="note">Loading…</p></div></div></div></div>
  <div class="actions">${otherDone?'':`<button class="primary" id="btnOther">Play today's ${other.mode==='flags'?'flag':'map'} challenge</button>`}<button ${otherDone?'class="primary"':''} id="btnNew">Back to solo</button><button id="btnRe">Practice run</button></div>`;
  show('results');wireShare($('#results'),txt);$('#btnNew').onclick=()=>{show('setup');refreshSetupHist();renderDaily()};$('#btnRe').onclick=()=>{chal=null;renderChal();startGame([t.name])};
