@@ -270,10 +270,12 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
 
 /* phone play layout: everything fits above the keyboard */
 @media(max-width:760px){
- body.playing{overflow:hidden}
+ html:has(body.playing),body.playing{overflow:hidden;height:var(--vvh,100dvh);overscroll-behavior:none}
+ body.playing.kb #game{padding-bottom:6px}
+ body.playing .ans{order:1}body.playing .tries{order:2}body.playing .stage{order:3}
  body.playing .top{display:none}
  body.playing main{padding:0}
- body.playing #game{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);display:flex;flex-direction:column;gap:6px;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:var(--bg);z-index:5}
+ body.playing #game{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:var(--bg);z-index:5}
  body.playing .board{gap:6px;flex:none}
  body.playing .mid{gap:8px;min-height:0}
  body.playing .mid .rnd{font-size:12px}body.playing .mid .turn{font-size:16px}
@@ -287,7 +289,7 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
  body.playing .ans .go{font-size:17px}
  body.playing .ans input{height:48px;font-size:17px;padding:0 12px}
  body.playing .tries{flex:none;margin-top:0;min-height:18px;height:18px;overflow:hidden;flex-wrap:nowrap;white-space:nowrap;font-size:13px}
- body.playing .sug{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;width:100%;padding:6px;bottom:calc(100% + 6px)}
+ body.playing .sug{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;width:100%;padding:6px;bottom:auto;top:calc(100% + 6px)}
  body.playing .sug li{flex:none;padding:8px 12px;border-radius:99px;background:#2c3859;font-size:15px}
  body.playing .sug li small{display:none}
  body.playing .flash{top:8px;font-size:14px;padding:6px 12px}
@@ -492,9 +494,15 @@ function focus(a3,animate=true){target=a3;
  setT(to);
  if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){svg.classList.remove('pop');anim=requestAnimationFrame(()=>svg.classList.add('pop'))}}
 const ro=new ResizeObserver(()=>{if(svg.clientWidth!==W||svg.clientHeight!==H)draw()});ro.observe(svg);
-{const vv=window.visualViewport,root=document.documentElement;const fit=()=>{const h=vv?vv.height:innerHeight,t=vv?vv.offsetTop:0;root.style.setProperty('--vvh',h+'px');root.style.setProperty('--vvt',t+'px')};
+{const root=document.documentElement;
+ // Use the top page's visible area when we're inside Rebs Project's frame, so the keyboard is accounted for there too.
+ let topWin=window;try{if(window.top!==window&&window.top.visualViewport&&window.top.document)topWin=window.top}catch(e){topWin=window}
+ const vv=topWin.visualViewport||window.visualViewport;
+ const fit=()=>{let h=vv?vv.height:innerHeight,t=vv?vv.offsetTop:0;
+  if(topWin!==window){try{const fr=window.frameElement.getBoundingClientRect();h=Math.min(innerHeight,(vv.offsetTop+vv.height)-fr.top);t=Math.max(0,vv.offsetTop-fr.top)}catch(e){}}
+  h=Math.max(200,Math.round(h));root.style.setProperty('--vvh',h+'px');document.body&&document.body.classList.toggle('kb',h<(topWin.innerHeight||innerHeight)*.82);root.style.setProperty('--vvt',Math.round(t)+'px')};
  fit();if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}addEventListener('resize',fit);
- document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='guess'&&document.body.classList.contains('playing'))setTimeout(()=>{fit();if(innerWidth<=760)window.scrollTo(0,0)},60)})}
+ document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='guess'&&document.body.classList.contains('playing'))[60,250,500].forEach(d=>setTimeout(()=>{fit();if(innerWidth<=760)window.scrollTo(0,0)},d))})}
 
 /* ---------- setup ---------- */
 const settings={mode:'map',time:60,pool:'std',win:'clock'};
