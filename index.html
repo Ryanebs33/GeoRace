@@ -185,7 +185,8 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 .ans input{height:58px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 18px;font-size:20px;font-weight:600}
 .ans input:focus{outline:none;border-color:var(--team);box-shadow:0 0 0 3px color-mix(in srgb,var(--team) 30%,transparent)}
 .ans .go{min-height:58px;background:var(--team);border-color:var(--team);color:#0a0d17;font:700 20px "Barlow Condensed",Inter,system-ui,sans-serif;letter-spacing:.04em;padding:0 26px}
-.ans .ps{min-height:58px}
+.ans .ps{min-height:58px;background:#e8edf7;color:#14203d;border-color:#e8edf7}
+.ans .ps:hover{background:#fff;border-color:#fff}
 .sug{position:absolute;left:0;bottom:calc(100% + 8px);width:min(100%,520px);background:#222c4a;border:1px solid #33405f;border-radius:12px;padding:6px;box-shadow:0 18px 50px #000a;z-index:5;margin:0;list-style:none}
 .sug li{padding:10px 12px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;font-size:16px}
 .sug li small{color:var(--mute);font-size:13px}
@@ -273,7 +274,7 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
  html:has(body.playing),body.playing{overflow:hidden;height:var(--vvh,100dvh);overscroll-behavior:none}
  body.playing.kb #game{padding-bottom:6px}
  body.kb .overlay .how{font-size:20px;margin-bottom:4px}body.kb .overlay .pts3{margin-bottom:8px;font-size:13px}body.kb .overlay .sub{font-size:16px;margin-top:4px}
- body.playing .ans{order:1}body.playing .tries{order:2}body.playing .stage{order:3}
+ body.playing .stage{order:1}body.playing .tries{order:2}body.playing .ans{order:3}
  body.playing .top{display:none}
  body.playing main{padding:0}
  body.playing #game{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:var(--bg);z-index:5}
@@ -290,7 +291,7 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
  body.playing .ans .go{font-size:17px}
  body.playing .ans input{height:48px;font-size:17px;padding:0 12px}
  body.playing .tries{flex:none;margin-top:0;min-height:18px;height:18px;overflow:hidden;flex-wrap:nowrap;white-space:nowrap;font-size:13px}
- body.playing .sug{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;width:100%;padding:6px;bottom:auto;top:calc(100% + 6px)}
+ body.playing .sug{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;width:100%;padding:6px;top:auto;bottom:calc(100% + 6px)}
  body.playing .sug li{flex:none;padding:8px 12px;border-radius:99px;background:#2c3859;font-size:15px}
  body.playing .sug li small{display:none}
  body.playing .flash{top:8px;font-size:14px;padding:6px 12px}
