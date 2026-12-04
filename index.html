@@ -101,6 +101,14 @@ body.light .set:hover{border-color:#9fb6da}
 .board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:stretch}
 .pod{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 14px;transition:opacity .3s,box-shadow .3s,border-color .3s;opacity:.55}
 .pod.on{opacity:1;border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 10px 40px -12px var(--c)}
+.duo .pod:not(.on){opacity:.38;filter:saturate(.4)}
+.duo .pod.on{border-width:2px;background:color-mix(in srgb,var(--c) 16%,var(--panel))}
+.duo .pod.on::after{content:"Your turn";position:absolute;top:-10px;left:14px;font:700 11px/1 Inter,system-ui,sans-serif;padding:4px 9px;border-radius:99px;background:var(--c);color:#0a0d17}
+.stage.duo{border:3px solid var(--team);box-shadow:0 0 28px -10px var(--team);transition:border-color .15s}
+.turnflash{position:absolute;inset:0;display:grid;align-items:start;justify-items:center;pointer-events:none;z-index:4;opacity:0;padding:clamp(46px,12%,84px) 16px 0}
+.turnflash span{font:700 clamp(26px,7vw,50px)/1.05 "Barlow Condensed",Inter,system-ui,sans-serif;color:#0a0d17;background:var(--team);padding:8px 20px;border-radius:16px;box-shadow:0 14px 44px -10px #000;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.turnflash.go{animation:tf 1.15s ease-out forwards}
+@keyframes tf{0%{opacity:0;transform:scale(.8)}12%{opacity:1;transform:scale(1.05)}22%{transform:scale(1)}72%{opacity:1}100%{opacity:0}}
 .pod .nm{font:600 18px/1.2 Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px}
 .pod .nm i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 .pod .clk{grid-row:span 2;font:700 clamp(40px,6vw,64px)/1 "Barlow Condensed",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:right;min-width:3.2ch}
@@ -297,6 +305,7 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
  body.playing .flash{top:8px;font-size:14px;padding:6px 12px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.turnflash.go{opacity:1}}
 </style>
 </head>
 <body class="light">
@@ -374,7 +383,7 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
    <div class="mid"><div class="rnd" id="rnd">Country 1</div><div class="turn" id="turn"></div><button id="btnPause">Pause</button></div>
    <div class="pod" id="p1" style="--c:var(--b)"><div class="nm"><i></i><span></span></div><div class="clk num">1:00</div><div class="pts"><b>0</b>pts</div></div>
   </div>
-  <div class="stage"><svg id="map" role="img" aria-label="World map with the country to guess highlighted"><g id="zoom"><path class="grat" id="grat"/><g id="land"></g></g><g id="ring"></g></svg><div class="flagv hidden" id="flagv"></div><div class="flash" id="flash"></div></div>
+  <div class="stage"><svg id="map" role="img" aria-label="World map with the country to guess highlighted"><g id="zoom"><path class="grat" id="grat"/><g id="land"></g></g><g id="ring"></g></svg><div class="flagv hidden" id="flagv"></div><div class="flash" id="flash"></div><div class="turnflash" id="turnflash"><span></span></div></div>
   <form class="ans" id="ansForm" autocomplete="off">
    <input id="guess" enterkeyhint="go" placeholder="Type a country…" aria-label="Your guess" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sug">
    <button type="button" class="ps" id="btnPass">Skip −50</button>
@@ -571,7 +580,7 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 function startGame(names,opt={}){const solo=names.length===1,seed=opt.seed||Math.floor(Math.random()*2176782335+1).toString(36),r=solo?rng(parseInt(seed,36)):Math.random;
  const M=opt.mode||settings.mode,T=opt.time||settings.time,PL=opt.pool||settings.pool;
  const p=pool(M,PL).slice().sort((a,b)=>a.a3<b.a3?-1:1);for(let i=p.length-1;i>0;i--){const j=r()*(i+1)|0;[p[i],p[j]]=[p[j],p[i]]}
- $('#p1').classList.toggle('hidden',solo);$('.board').classList.toggle('solo',solo);
+ $('#p1').classList.toggle('hidden',solo);$('.board').classList.toggle('solo',solo);$('#game').classList.toggle('duo',!solo);$('.stage').classList.toggle('duo',!solo);
  G={solo,seed,daily:opt.daily||null,chal:opt.chal||0,pool:PL,teams:names.map((n,i)=>({name:n,key:slug(n),clock:T*1000,score:0,log:[]})),active:solo?0:Math.random()<.5?0:1,deck:p,n:0,cur:null,running:false,paused:false,over:false,win:settings.win,time:T,mode:M};
  $('#map').classList.toggle('hidden',G.mode==='flags');$('#flagv').classList.toggle('hidden',G.mode!=='flags');$('#flagv').innerHTML='';$('#guess').placeholder=G.mode==='flags'?'Whose flag is this?':'Type a country…';
  names.forEach((n,i)=>{$(`#p${i} .nm span`).textContent=n;renderPod(i)});
@@ -584,8 +593,9 @@ function explainer(){const fl=G.mode==='flags',what=fl?'flags':'highlighted coun
 function countdown(){const t=G.teams[G.active];let n=3;const ov=$('#ov'),box=$('#ovBox');ov.classList.remove('hidden');
  const how=`<div class="how">${esc(explainer())}</div><div class="pts3">+100 right · −20 wrong · −50 skip</div>`;
  const paint=()=>{box.innerHTML=how+`<div class="big num">${n||'Go'}</div><div class="sub">${G.solo?(G.daily?`Daily challenge #${dailyNo(G.daily)} · one try`:G.chal?`Target: <b>${G.chal.toLocaleString()}</b>`:`Good luck, <b>${esc(t.name)}</b>`):`Coin toss: <b>${esc(t.name)}</b> starts`}</div>`};paint();tone(600,.1,'sine',.05);
- const iv=setInterval(()=>{n--;paint();if(n>0)tone(600,.1,'sine',.05);else{sfx.go();clearInterval(iv);setTimeout(()=>{ov.classList.add('hidden');nextCountry();G.running=true;lastTick=performance.now();loop();$('#guess').focus()},450)}},1000)}
-function setActive(i){G.active=i;document.documentElement.style.setProperty('--team',i?'var(--b)':'var(--a)');[0,1].forEach(j=>$('#p'+j).classList.toggle('on',j===i));{const n=G.teams[i].name;$('#turn').textContent=G.solo?(G.daily?'Daily #'+dailyNo(G.daily):G.chal?'Target '+G.chal.toLocaleString():'Solo run'):n+(/s$/i.test(n)?"' turn":"'s turn")}}
+ const iv=setInterval(()=>{n--;paint();if(n>0)tone(600,.1,'sine',.05);else{sfx.go();clearInterval(iv);setTimeout(()=>{ov.classList.add('hidden');if(!G.solo)showTurn();nextCountry();G.running=true;lastTick=performance.now();loop();$('#guess').focus()},450)}},1000)}
+function showTurn(){const n=G.teams[G.active].name,f=$('#turnflash');f.querySelector('span').textContent=n+(/s$/i.test(n)?"' turn":"'s turn");f.classList.remove('go');void f.offsetWidth;f.classList.add('go');clearTimeout(showTurn.t);showTurn.t=setTimeout(()=>f.classList.remove('go'),1200);tone(G.active?740:520,.12,'triangle',.05)}
+function setActive(i){G.active=i;if(G&&!G.solo)$('#guess').placeholder=G.teams[i].name+': type a '+(G.mode==='flags'?'country':'country')+'…';document.documentElement.style.setProperty('--team',i?'var(--b)':'var(--a)');[0,1].forEach(j=>$('#p'+j).classList.toggle('on',j===i));{const n=G.teams[i].name;$('#turn').textContent=G.solo?(G.daily?'Daily #'+dailyNo(G.daily):G.chal?'Target '+G.chal.toLocaleString():'Solo run'):n+(/s$/i.test(n)?"' turn":"'s turn")}}
 function renderPod(i){const t=G.teams[i],p=$('#p'+i);p.querySelector('.clk').textContent=fmt(t.clock);p.querySelector('.pts b').textContent=t.score.toLocaleString();p.classList.toggle('low',t.clock<10000)}
 function nextCountry(){if(G.n>=G.deck.length){G.n=0;G.deck.sort(()=>Math.random()-.5)}const c=G.deck[G.n++];G.cur={c,team:G.active,t:0,wrong:[]};$('#rnd').textContent='Country '+G.n;$('#tries').innerHTML='';$('#guess').value='';closeSug();if(G.mode==='flags')showFlag(c);else focus(c.a3,true)}
 function loop(){raf=requestAnimationFrame(loop);const now=performance.now(),dt=now-lastTick;lastTick=now;if(!G||!G.running||G.paused||G.over)return;
@@ -599,7 +609,7 @@ function submit(text){if(!G||!G.running||G.paused||G.over)return;const raw=text.
  if(!c){flash(`“${raw}” isn't on the country list`);$('#guess').select();return}
  if(c===cur.c){sfx.ok();t.score+=100;t.log.push({a3:c.a3,cont:c.cont,res:'ok',t:cur.t,wrong:cur.wrong.length});floatTxt(G.active,'+100','var(--good)');flash('✓ '+c.name,true);
   if(G.mode==='flags')$('#flagv').classList.add('ok');else{const el=gLand.querySelector(`[data-a="${c.a3}"]`);if(el){el.classList.remove('t');el.classList.add('ok');setTimeout(()=>el.classList.remove('ok'),900)}}
-  renderPod(G.active);lastBeep=null;setActive(G.solo?0:1-G.active);nextCountry();$('#guess').focus();return}
+  renderPod(G.active);lastBeep=null;setActive(G.solo?0:1-G.active);if(!G.solo)showTurn();nextCountry();$('#guess').focus();return}
  if(cur.wrong.includes(c.name)){flash('Already tried '+c.name);$('#guess').select();return}
  sfx.bad();cur.wrong.push(c.name);t.clock-=5000;t.score-=PEN_WRONG;floatTxt(G.active,`−${PEN_WRONG} · −5s`,'var(--bad)');const p=$('#p'+G.active);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');
  $('#tries').innerHTML=cur.wrong.map(n=>`<s>${esc(n)}</s>`).join('');$('#guess').value='';closeSug();
