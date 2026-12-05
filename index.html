@@ -312,6 +312,9 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
  body.playing .flash{top:8px;font-size:14px;padding:6px 12px}
 }
  
+.studylink{margin:26px 0 6px;text-align:center;font-size:14px;color:var(--mute)}
+.linkbtn{background:none;border:0;padding:0 2px;min-height:32px;font:inherit;font-weight:600;color:#1d4fa3;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkbtn:hover{color:#173f86;border:0}
 .studycard{max-width:980px;margin:14px auto 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 20px}
 .studycard h3{margin:0;font:700 24px/1.1 "Barlow Condensed",Inter,system-ui,sans-serif}
 .studycard .row2 button{min-height:44px}
@@ -394,7 +397,6 @@ body.light .studycard{box-shadow:0 10px 28px -16px #1d3a7055}
   <div class="solo-card hidden" id="soloCard"><div class="tcard" style="--c:var(--b)"><label for="ns">Username</label><input id="ns" maxlength="28" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username"><div class="hist" id="hs"></div></div></div>
   <div class="ustats hidden" id="userStats"></div>
   <div class="daily hidden" id="dailyCard"></div>
-  <div class="studycard" id="studyCard"><div><h3>Study</h3><p class="note" style="text-align:left;margin:2px 0 0">Explore the map and flags. Nothing counts toward your stats.</p></div><div class="row2"><button class="primary" id="stMap">Study the map</button><button id="stFlags">Study the flags</button></div></div>
   <div class="free hidden" id="freeH">Practice</div>
   <div class="teams" id="teams">
    <div class="tcard" style="--c:var(--a)"><label for="n0">Team 1</label><input id="n0" maxlength="28" autocomplete="off" placeholder="Team name" value="Red Team"><div class="hist" id="h0"></div></div>
@@ -421,6 +423,7 @@ body.light .studycard{box-shadow:0 10px 28px -16px #1d3a7055}
    <div><b>Skip</b>−50, −5 seconds</div>
    <div><b>Game over</b>A clock hits zero</div>
   </div>
+  <div class="studylink">Want to brush up? <button class="linkbtn" id="stMap">Study the map</button> · <button class="linkbtn" id="stFlags">Study the flags</button></div>
  </section>
 
  <section id="game" class="hidden">
