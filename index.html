@@ -712,7 +712,7 @@ const LB={
   try{await ref.set(cur);return better?'posted':'kept'}catch(x){return'denied'}}
 };
 function lbRows(all,board){if(!all)return null;return all.map(({id,v})=>({id,name:typeof v.name==='string'?v.name:'Player',b:v.best&&v.best[board]})).filter(r=>r.b&&typeof r.b.score==='number').sort((a,b)=>b.b.score-a.b.score||(a.b.avg||9e9)-(b.b.avg||9e9))}
-function lbTable(rows,meName){const isMe=r=>meName?norm(r.name||'')===norm(meName):r.id===Store.uid;if(rows===null)return'<p class="note">Scoreboard unavailable.</p>';
+function lbTable(rows,meName){const isMe=r=>meName?nameKey(r.name||'')===nameKey(meName):r.id===Store.uid;if(rows===null)return'<p class="note">Scoreboard unavailable.</p>';
  if(!rows.length)return'<p class="note">No scores yet.</p>';
  const me=rows.findIndex(isMe);const show=rows.slice(0,10).map((r,i)=>[r,i]);if(me>=10)show.push([rows[me],me]);
  return`<div class="scroll"><table class="lbt"><tbody>${show.map(([r,i])=>`<tr class="${isMe(r)?'me':''}"><td class="rk">${i+1}</td><td><b>${esc(r.name)}</b></td><td class="r">${r.b.score.toLocaleString()}</td><td class="r">${r.b.correct||0} named</td><td class="r">${r.b.avg?fmtS(r.b.avg):'–'}</td></tr>`).join('')}</tbody></table></div>`}
@@ -784,6 +784,7 @@ function shareBox(txt,title,note){const sms='sms:?&body='+encodeURIComponent(txt
  return`<div class="panel share"><h3>${title}</h3>${note?`<p class="note">${note}</p>`:''}<textarea readonly class="shareTxt">${esc(txt)}</textarea><div class="row2"><button class="primary btnCopy">Copy result</button><a class="btn" href="${esc(sms)}">Text it</a></div></div>`}
 function wireShare(root,txt){root.querySelectorAll('.btnCopy').forEach(b=>b.onclick=()=>{const ta=b.closest('.share').querySelector('textarea');const fail=()=>{ta.focus();ta.select();b.textContent='Select all and copy'};
  try{navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy result',1600)},fail)}catch(x){fail()}})}
+const NAME_ALIAS={gebs:'gabby'};const nameKey=n=>{const k=norm(n);return NAME_ALIAS[k]||k};
 /* one daily try per username (and per device) */
 const DailyNames={
  lsAll(){try{return JSON.parse(localStorage.getItem('geoduel.dnames')||'{}')||{}}catch(e){return{}}},
@@ -792,7 +793,7 @@ const DailyNames={
   try{if(Store.db&&Store.db.isApi)return await timeout(Store.db.daily(k),10000);
    if(Store.db){const q=await timeout(Store.db.collection('dd/'+k+'/n').get(),10000);return q.docs.filter(d=>d.exists).map(d=>Object.assign({id:d.id},JSON.parse(JSON.stringify(d.data()||{}))))}}catch(e){return null}
   return Object.entries(this.lsAll()[k]||{}).map(([id,v])=>Object.assign({id},v))},
- mine(list,name){if(!list||!name)return null;const n=norm(name);return list.find(e=>norm(e.name||'')===n)||null},
+ mine(list,name){if(!list||!name)return null;const n=nameKey(name);return list.find(e=>nameKey(e.name||'')===n)||null},
  async start(k,name){if(Store.ready)await Store.ready;const id=slug(name);
   try{if(Store.db&&Store.db.isApi){const j=await Store.db.call({action:'dstart',key:k,name});return j.played?{played:j.played}:{ok:true}}
    if(Store.db){const ref=Store.db.collection('dd/'+k+'/n').doc(id);const g=await timeout(ref.get(),10000);if(g.exists)return{played:JSON.parse(JSON.stringify(g.data()||{}))};await ref.set({name,started:Date.now()});return{ok:true}}}catch(e){return{ok:true}}
@@ -811,7 +812,7 @@ async function renderDaily(){const el=$('#dailyCard');if(!el)return;const my=++d
  const lists=await Promise.all(cs2.map(c=>DailyNames.list(c.key)));if(my!==drSeq)return;
  const ent=cs2.map((c,i)=>{const m=DailyNames.mine(lists[i],name);if(m)return{e:m,why:'name'};const d=Daily.entry(c.key);return d?{e:d,why:'device'}:null});
  const half=(c,i)=>{const x=ent[i],e=x&&x.e,ready=c.mode==='flags'?flags:world;
-  const act=x?(typeof e.score==='number'?`<div class="dscore"><b>${e.score.toLocaleString()}</b> pts today${x.why==='device'&&e.name&&norm(e.name)!==norm(name)?` as ${esc(e.name)}`:''}</div><button class="dShare">Share result</button>`:`<div class="dscore">Played today${e.name&&norm(e.name)!==norm(name)?` as ${esc(e.name)}`:''}</div>`):`<button class="primary dPlay" data-m="${c.mode}" ${ready?'':'disabled'}>Play ${c.mode==='flags'?'flags':'map'}</button>`;
+  const act=x?(typeof e.score==='number'?`<div class="dscore"><b>${e.score.toLocaleString()}</b> pts today${x.why==='device'&&e.name&&nameKey(e.name)!==nameKey(name)?` as ${esc(e.name)}`:''}</div><button class="dShare">Share result</button>`:`<div class="dscore">Played today${e.name&&nameKey(e.name)!==nameKey(name)?` as ${esc(e.name)}`:''}</div>`):`<button class="primary dPlay" data-m="${c.mode}" ${ready?'':'disabled'}>Play ${c.mode==='flags'?'flags':'map'}</button>`;
   return`<div class="dhalf" data-k="${c.key}"><div class="dk">${c.mode==='flags'?'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>Flags':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 2.8-3 15.2 0 18M12 3c3 2.8 3 15.2 0 18"/></svg>Map'}</div><h2>${c.mode==='flags'?'Name the flag':'Find on the map'}</h2>
   <div class="dact">${act}</div><div class="sec">Today's top 10</div><div class="dBoard">${dailyTable(nameRows(lists[i]),name)}</div><div class="dShareBox"></div></div>`};
  el.innerHTML=`<div class="dk">Daily challenges #${cs2[0].no} · ${esc(dt)}</div><p class="note" style="text-align:left;margin:2px 0 12px">One try each · same for everyone · resets at midnight</p><div class="dgrid">${cs2.map(half).join('')}</div>`;
@@ -840,7 +841,7 @@ async function endDaily(){const t=G.teams[0],s=stats(t),c=cfgFromKey(G.daily),no
  show('results');wireShare($('#results'),txt);$('#btnNew').onclick=()=>{show('setup');refreshSetupHist();renderDaily()};$('#btnRe').onclick=()=>{chal=null;renderChal();startGame([t.name])};
  const bo=$('#btnOther');if(bo)bo.onclick=()=>startDaily(other.mode);
  const r=await DailyNames.finish(c.key,t.name,e);Daily.save(c.key,e);const rows=nameRows(await DailyNames.list(c.key));const box=$('#lbBox');if(box)box.innerHTML=lbTable(rows,t.name);
- const rk=$('#dRank');if(rk){const i=rows?rows.findIndex(x=>norm(x.name)===norm(t.name)):-1;rk.textContent=r==='denied'||r==='nodb'?'score not posted':i>=0?`#${i+1} of ${rows.length} today`:'score saved'}},700)}
+ const rk=$('#dRank');if(rk){const i=rows?rows.findIndex(x=>nameKey(x.name)===nameKey(t.name)):-1;rk.textContent=r==='denied'||r==='nodb'?'score not posted':i>=0?`#${i+1} of ${rows.length} today`:'score saved'}},700)}
 
 /* ---------- menu scenery: topographic contours ---------- */
 function topo(el,centers,step,rings,amp){if(!el)return;let h='';centers.forEach(([cx,cy,s],ci)=>{for(let i=1;i<=rings;i++){const r=i*step;let d='';

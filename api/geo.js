@@ -50,8 +50,41 @@ function cleanDaily(d, prev) {
   return out;
 }
 
-function userSlug(n) {
+// Usernames that belong to the same person: every alias is stored and shown under the main name.
+const ALIAS = { gebs: 'gabby' };
+const DISPLAY = { gabby: 'Gabby' };
+function rawSlug(n) {
   return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+}
+function userSlug(n) { const s = rawSlug(n); return ALIAS[s] || s; }
+const aliasesOf = (k) => Object.keys(ALIAS).filter((a) => ALIAS[a] === k);
+const showName = (k, n) => DISPLAY[k] || n;
+async function getUser(k) {
+  let user = null;
+  try { const raw = await redis(['HGET', UKEY, k]); user = raw ? JSON.parse(raw) : null; } catch (e) {}
+  for (const a of aliasesOf(k)) {
+    let other = null;
+    try { const raw = await redis(['HGET', UKEY, a]); other = raw ? JSON.parse(raw) : null; } catch (e) {}
+    if (!other) continue;
+    user = user && Array.isArray(user.runs) ? user : { name: other.name, created: other.created || Date.now(), runs: [] };
+    const seen = new Set(user.runs.map((r) => r.t + ':' + r.score));
+    for (const r of other.runs || []) if (!seen.has(r.t + ':' + r.score)) user.runs.push(r);
+    user.runs.sort((x, y) => x.t - y.t); user.runs = user.runs.slice(-MAX_RUNS);
+    user.created = Math.min(user.created || Date.now(), other.created || Date.now());
+    user.updated = Date.now();
+    await redis(['HSET', UKEY, k, JSON.stringify(user)]);
+    await redis(['HDEL', UKEY, a]);
+  }
+  if (user) user.name = showName(k, user.name);
+  return user;
+}
+async function getDaily(hk, k) {
+  let found = null;
+  for (const id of [k, ...aliasesOf(k)]) {
+    try { const raw = await redis(['HGET', hk, id]); const v = raw ? JSON.parse(raw) : null;
+      if (v && (!found || (typeof v.score === 'number' && typeof found.score !== 'number') || (typeof v.score === 'number' && v.score > found.score))) found = v; } catch (e) {}
+  }
+  return found;
 }
 const CONTS = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'];
 function cleanRun(r) {
@@ -75,7 +108,10 @@ module.exports = async (req, res) => {
       if (!DKEY.test(dk)) return res.status(400).json({ ok: false, error: 'Bad day' });
       const flat = (await redis(['HGETALL', 'georace:daily:' + dk])) || [];
       const entries = [];
-      for (let i = 0; i < flat.length; i += 2) { try { entries.push(Object.assign({ id: flat[i] }, JSON.parse(flat[i + 1]))); } catch (e) {} }
+      const byId = new Map();
+      const keep = (id, e) => { const p = byId.get(id); if (!p || (typeof e.score === 'number' && (typeof p.score !== 'number' || e.score > p.score))) byId.set(id, e); };
+      for (let i = 0; i < flat.length; i += 2) { try { const id = ALIAS[flat[i]] || flat[i]; const e = JSON.parse(flat[i + 1]); keep(id, Object.assign({}, e, { id, name: showName(id, e.name) })); } catch (e) {} }
+      for (const e of byId.values()) entries.push(e);
       // Include scores saved the older way (per browser) before names were tracked, once per name.
       const seen = new Set(entries.map((e) => e.id));
       const pflat = (await redis(['HGETALL', KEY])) || [];
@@ -83,7 +119,7 @@ module.exports = async (req, res) => {
         try {
           const v = JSON.parse(pflat[i + 1]); const e = v.daily && v.daily[dk];
           const id = e && userSlug(e.name || v.name);
-          if (e && typeof e.score === 'number' && id && !seen.has(id)) { seen.add(id); entries.push(Object.assign({ id }, e, { name: e.name || v.name })); }
+          if (e && typeof e.score === 'number' && id && !seen.has(id)) { seen.add(id); entries.push(Object.assign({ id }, e, { name: showName(id, e.name || v.name) })); }
         } catch (e) {}
       }
       return res.status(200).json({ ok: true, entries });
@@ -91,16 +127,14 @@ module.exports = async (req, res) => {
     if (req.method === 'GET' && req.query && req.query.user) {
       const k = userSlug(req.query.user);
       if (!k) return res.status(400).json({ ok: false, error: 'Bad username' });
-      const raw = await redis(['HGET', UKEY, k]);
-      let user = null;
-      try { user = raw ? JSON.parse(raw) : null; } catch (e) {}
+      const user = await getUser(k);
       return res.status(200).json({ ok: true, user });
     }
     if (req.method === 'GET') {
       const flat = (await redis(['HGETALL', KEY])) || [];
       const players = [];
       for (let i = 0; i < flat.length; i += 2) {
-        try { players.push({ id: flat[i], v: JSON.parse(flat[i + 1]) }); } catch (e) {}
+        try { const v = JSON.parse(flat[i + 1]); if (v && v.name) v.name = showName(userSlug(v.name), v.name); players.push({ id: flat[i], v }); } catch (e) {}
       }
       return res.status(200).json({ ok: true, players });
     }
@@ -112,6 +146,10 @@ module.exports = async (req, res) => {
         if (!DKEY.test(dk) || !k) return res.status(400).json({ ok: false, error: 'Bad request' });
         const hk = 'georace:daily:' + dk;
         if (b.action === 'dstart') {
+          for (const a of aliasesOf(k)) {
+            let v = null; try { const raw = await redis(['HGET', hk, a]); v = raw ? JSON.parse(raw) : null; } catch (e) {}
+            if (v) return res.status(200).json({ ok: true, played: v });
+          }
           const added = await redis(['HSETNX', hk, k, JSON.stringify({ name, started: Date.now() })]);
           await redis(['EXPIRE', hk, 60 * 60 * 24 * 45]);
           if (added === 1) {
@@ -123,10 +161,10 @@ module.exports = async (req, res) => {
             }
             return res.status(200).json({ ok: true, started: true });
           }
-          let prev = null; try { prev = JSON.parse(await redis(['HGET', hk, k])); } catch (e) {}
+          const prev = await getDaily(hk, k);
           return res.status(200).json({ ok: true, played: prev || { name } });
         }
-        let prev = null; try { prev = JSON.parse(await redis(['HGET', hk, k])); } catch (e) {}
+        const prev = await getDaily(hk, k);
         if (prev && typeof prev.score === 'number') return res.status(200).json({ ok: true, kept: true });
         const v = b.entry || {};
         const e = { name, t: Date.now(), score: sint(v.score, 100000), correct: int(v.correct, 1000), wrong: int(v.wrong, 5000), avg: int(v.avg, 600000), grid: str(v.grid, 600) };
@@ -137,12 +175,10 @@ module.exports = async (req, res) => {
       if (b && (b.action === 'run' || b.action === 'import')) {
         const name = str(b.name, 28), k = userSlug(name);
         if (!k) return res.status(400).json({ ok: false, error: 'Bad username' });
-        const raw = await redis(['HGET', UKEY, k]);
-        let user = null;
-        try { user = raw ? JSON.parse(raw) : null; } catch (e) {}
+        let user = await getUser(k);
         if (b.action === 'import' && user && user.runs && user.runs.length) return res.status(200).json({ ok: true, skipped: true });
         user = user && Array.isArray(user.runs) ? user : { name, created: Date.now(), runs: [] };
-        user.name = name;
+        user.name = showName(k, name);
         const add = (b.action === 'run' ? [b.run] : Array.isArray(b.runs) ? b.runs.slice(0, MAX_RUNS) : []).map(cleanRun).filter(Boolean);
         user.runs = user.runs.concat(add).sort((x, y) => x.t - y.t).slice(-MAX_RUNS);
         user.updated = Date.now();
