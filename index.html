@@ -312,6 +312,10 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
  body.playing .flash{top:8px;font-size:14px;padding:6px 12px}
 }
  
+.studybar{display:flex;align-items:center;justify-content:center;gap:12px;margin:24px auto 6px;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+body.light .studybar{box-shadow:0 8px 22px -16px #1d3a7055}
+.studybar .sbt{font:700 20px/1 "Barlow Condensed",Inter,system-ui,sans-serif}
+.studybar .seg{flex:1}.studybar .seg button{min-height:38px;font-size:14px}
 .studylink{margin:26px 0 6px;text-align:center;font-size:14px;color:var(--mute)}
 .linkbtn{background:none;border:0;padding:0 2px;min-height:32px;font:inherit;font-weight:600;color:#1d4fa3;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .linkbtn:hover{color:#173f86;border:0}
@@ -423,7 +427,7 @@ body.light .studycard{box-shadow:0 10px 28px -16px #1d3a7055}
    <div><b>Skip</b>−50, −5 seconds</div>
    <div><b>Game over</b>A clock hits zero</div>
   </div>
-  <div class="studylink">Want to brush up? <button class="linkbtn" id="stMap">Study the map</button> · <button class="linkbtn" id="stFlags">Study the flags</button></div>
+  <div class="studybar"><span class="sbt">Study</span><div class="seg"><button id="stMap">Map</button><button id="stFlags">Flags</button></div></div>
  </section>
 
  <section id="game" class="hidden">
