@@ -64,6 +64,7 @@ body.light .top{background:#ffffffd9;backdrop-filter:blur(8px);border-color:#d3d
 body.light .brand svg [stroke]{stroke:#14203d}
 body.light .primary{background:#1d4fa3;color:#fff;border-color:#1d4fa3}body.light .primary:hover{background:#173f86}
 body.light .seg button[aria-pressed=true]{background:#1d4fa3;color:#fff;border-color:#1d4fa3}
+body.light .tabs button[aria-pressed=true]{background:#1d4fa3;color:#fff;border-color:#1d4fa3}
 body.light button:hover{border-color:#9fb6da}
 body.light .tcard,body.light .set,body.light .ustats,body.light .panel,body.light .daily{box-shadow:0 10px 28px -16px #1d3a7055;backdrop-filter:blur(5px)}
 body.light .tcard input{background:#fff;border-color:#c9d5e8}
@@ -310,6 +311,42 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
  body.playing .sug li small{display:none}
  body.playing .flash{top:8px;font-size:14px;padding:6px 12px}
 }
+ 
+.studycard{max-width:980px;margin:14px auto 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 20px}
+.studycard h3{margin:0;font:700 24px/1.1 "Barlow Condensed",Inter,system-ui,sans-serif}
+.studycard .row2 button{min-height:44px}
+body.light .studycard{box-shadow:0 10px 28px -16px #1d3a7055}
+#study .shead{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+#study h1{margin:0;font-size:40px;line-height:1}
+#study .tabs{margin:0}
+.sbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.sbar input[type=text],.sbar input:not([type]){height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#14203d;padding:0 14px;font-size:16px;min-width:0;flex:1 1 220px}
+.sfind{position:relative;flex:1 1 240px;display:flex}
+.sfind input{flex:1}
+.sfs{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:6;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 14px 34px -14px #1d3a7088;display:grid}
+.sfs button{border:0;background:none;text-align:left;min-height:40px;color:#14203d}.sfs button:hover{background:#eef3fb}
+.zbtns{display:flex;gap:6px}.zbtns button{min-width:46px;font-size:20px;padding:0 12px}.zbtns #zReset{font-size:14px}
+.sstage{position:relative;height:clamp(360px,68vh,760px);border-radius:18px;overflow:hidden;border:1px solid #4a63a0;background:radial-gradient(ellipse at 50% 40%,#2f4478,#22305a 75%);box-shadow:0 20px 44px -26px #1d3a7088}
+#smap{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#smap:active{cursor:grabbing}
+#sgrat{fill:none;stroke:#ffffff14;vector-effect:non-scaling-stroke}
+#sland path{fill:#56658c;stroke:#22305a;stroke-width:.6;vector-effect:non-scaling-stroke}
+#sland path.o{fill:#46537a}
+#sland path.c:hover{fill:#6b7ca6}
+#sland path.sel{fill:#ff6a5a;stroke:#fff;stroke-width:1.4}
+.slabel{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#14203d;border-radius:12px;padding:7px 12px;box-shadow:0 10px 26px -8px #000a;pointer-events:none;white-space:nowrap;text-align:center;line-height:1.2}
+.slabel b{display:block;font-size:16px}.slabel span{font-size:12px;color:#5a6987}
+.shint{position:absolute;left:10px;bottom:10px;font-size:12px;color:#d9e3f7;background:#14203d99;padding:4px 10px;border-radius:99px;pointer-events:none}
+.fall{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px;color:var(--ink)}.fall input{width:20px;height:20px}
+.fconts{margin-bottom:12px}.fconts .chip[aria-pressed=true]{background:#1d4fa3;color:#fff;border-color:#1d4fa3}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.fcard{position:relative;padding:0;border-radius:12px;overflow:hidden;aspect-ratio:3/2;background:#fff;border:1px solid var(--line);box-shadow:0 6px 16px -10px #1d3a7066;min-height:0}
+.fcard img{width:100%;height:100%;object-fit:cover;display:block}
+.fcard .fe{font-size:56px;display:grid;place-items:center;height:100%}
+.fcard .fn{position:absolute;inset:auto 0 0 0;background:#14203de6;color:#fff;padding:6px 8px;text-align:left;line-height:1.2;transform:translateY(101%);transition:transform .18s}
+.fcard .fn b{display:block;font-size:14px}.fcard .fn small{font-size:11px;color:#c9d5ee}
+.fcard.on .fn,.fgrid.named .fcard .fn{transform:none}
+@media(max-width:600px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sstage{height:calc(var(--vvh,100dvh) - 210px);min-height:300px}#study h1{font-size:32px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(prefers-reduced-motion:reduce){.turnflash.go{opacity:1}}
 </style>
@@ -357,6 +394,7 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
   <div class="solo-card hidden" id="soloCard"><div class="tcard" style="--c:var(--b)"><label for="ns">Username</label><input id="ns" maxlength="28" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username"><div class="hist" id="hs"></div></div></div>
   <div class="ustats hidden" id="userStats"></div>
   <div class="daily hidden" id="dailyCard"></div>
+  <div class="studycard" id="studyCard"><div><h3>Study</h3><p class="note" style="text-align:left;margin:2px 0 0">Explore the map and flags. Nothing counts toward your stats.</p></div><div class="row2"><button class="primary" id="stMap">Study the map</button><button id="stFlags">Study the flags</button></div></div>
   <div class="free hidden" id="freeH">Practice</div>
   <div class="teams" id="teams">
    <div class="tcard" style="--c:var(--a)"><label for="n0">Team 1</label><input id="n0" maxlength="28" autocomplete="off" placeholder="Team name" value="Red Team"><div class="hist" id="h0"></div></div>
@@ -401,6 +439,20 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
   <div class="tries" id="tries"></div>
  </section>
 
+ <section id="study" class="hidden">
+  <div class="shead"><div><h1>Study</h1><p class="note" style="text-align:left;margin:0">Practice freely. Nothing here counts toward your stats.</p></div>
+   <div class="tabs" id="sTabs"><button data-v="map" aria-pressed="true">Map</button><button data-v="flags">Flags</button></div><button id="sHome">Home</button></div>
+  <div id="sMapView">
+   <div class="sbar"><div class="sfind"><input id="sFind" placeholder="Find a country" autocomplete="off" spellcheck="false"><div class="sfs hidden" id="sFindSug"></div></div>
+    <div class="zbtns"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zReset">Reset</button></div></div>
+   <div class="sstage"><svg id="smap" role="img" aria-label="World map to explore"><g id="sz"><path id="sgrat"/><g id="sland"></g></g></svg><div class="slabel hidden" id="slabel"></div><div class="shint">Drag to move · pinch or scroll to zoom · tap a country</div></div>
+  </div>
+  <div id="sFlagView" class="hidden">
+   <div class="sbar"><input id="fFind" placeholder="Search flags" autocomplete="off" spellcheck="false"><label class="fall"><input type="checkbox" id="fAll"> Show all names</label><span class="note" id="fCount"></span></div>
+   <div class="chips fconts" id="fCont"></div>
+   <div class="fgrid" id="fGrid"></div>
+  </div>
+ </section>
  <section id="results" class="hidden"></section>
  <section id="records" class="hidden rec"></section>
 </main>
@@ -583,7 +635,7 @@ let G=null,raf=null,lastTick=0,lastBeep=null;
 const PEN_WRONG=20,PEN_SKIP=50;
 const fmt=ms=>{const s=Math.max(0,ms)/1000;if(s<10)return s.toFixed(1);const t=Math.ceil(s-.05);return t>=60?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):String(t)};
 const fmtS=ms=>(ms/1000).toFixed(1)+'s';
-function show(id){document.body.classList.toggle('playing',id==='game');document.body.classList.toggle('light',id==='setup'||id==='records');if(id==='setup')setTimeout(queueUserStats,0);['setup','game','results','records'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
+function show(id){document.body.classList.toggle('playing',id==='game');document.body.classList.toggle('light',id==='setup'||id==='records'||id==='study');if(id==='setup')setTimeout(queueUserStats,0);['setup','game','results','records','study'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function startGame(names,opt={}){const solo=names.length===1,seed=opt.seed||Math.floor(Math.random()*2176782335+1).toString(36),r=solo?rng(parseInt(seed,36)):Math.random;
  const M=opt.mode||settings.mode,T=opt.time||settings.time,PL=opt.pool||settings.pool;
@@ -915,6 +967,62 @@ function queueUserStats(){clearTimeout(usTimer);usTimer=setTimeout(()=>{renderUs
  const tick=now=>{requestAnimationFrame(tick);if(document.hidden||$('#setup').classList.contains('hidden'))return;if(now-last<48)return;const dt=Math.min(100,now-(last||now));last=now;
   lam+=dt*.006;t+=dt*.0011;if(t>2*Math.PI)t-=2*Math.PI;if(world&&(!hit||now-hitAt>2600)){hit=pick();hitAt=now}paint()};
  if(still){const w=()=>{if(world){hit=pick();paint()}else setTimeout(w,500)};paint();w()}else requestAnimationFrame(tick)}}
+/* ---------- study mode: explore the map and the flags (no stats are touched) ---------- */
+const Study={tab:'map',built:false,v:{k:1,x:0,y:0},W:0,H:0,path:null,sel:null,cont:'All',all:false};
+function openStudy(tab){Study.tab=tab||Study.tab;show('study');setStudyTab(Study.tab)}
+function setStudyTab(t){Study.tab=t;$('#sTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));
+ $('#sMapView').classList.toggle('hidden',t!=='map');$('#sFlagView').classList.toggle('hidden',t!=='flags');
+ if(t==='map')requestAnimationFrame(drawStudyMap);else buildFlags()}
+function drawStudyMap(){const s=$('#smap'),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;
+ if(!world){$('#slabel').textContent='Loading map…';$('#slabel').classList.remove('hidden');setTimeout(drawStudyMap,600);return}
+ if(Study.built&&w===Study.W&&h===Study.H)return;Study.W=w;Study.H=h;s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const pr=d3.geoNaturalEarth1().fitExtent([[8,8],[w-8,h-8]],{type:'FeatureCollection',features:feats.map(f=>({type:'Feature',geometry:f.geom}))});Study.path=d3.geoPath(pr);
+ $('#sgrat').setAttribute('d',Study.path(d3.geoGraticule10()));
+ $('#sland').innerHTML=feats.map(f=>`<path d="${Study.path(f.geom)||''}" class="${f.c?'c':'o'}"${f.c?` data-a="${f.c.a3}"`:''}/>`).join('');
+ Study.built=true;if(Study.sel)selectStudy(Study.sel,false);else{hideLabel();setSV({k:1,x:0,y:0})}}
+function clampV(v){const k=Math.max(1,Math.min(40,v.k)),W=Study.W,H=Study.H;return{k,x:Math.min(0,Math.max(W-k*W,v.x)),y:Math.min(0,Math.max(H-k*H,v.y))}}
+let svRaf=0;function setSV(v){Study.v=clampV(v);if(!svRaf)svRaf=requestAnimationFrame(()=>{svRaf=0;const q=Study.v;$('#sz').setAttribute('transform',`translate(${q.x.toFixed(1)},${q.y.toFixed(1)}) scale(${q.k.toFixed(4)})`);placeLabel()})}
+function zoomAt(f,px,py){const v=Study.v,k=Math.max(1,Math.min(40,v.k*f)),r=k/v.k;setSV({k,x:px-(px-v.x)*r,y:py-(py-v.y)*r})}
+function hideLabel(){$('#slabel').classList.add('hidden')}
+function placeLabel(){const el=$('#slabel');if(!Study.sel||!Study.anchor||el.classList.contains('hidden'))return;const v=Study.v;
+ const x=Study.anchor[0]*v.k+v.x,y=Study.anchor[1]*v.k+v.y;el.style.left=Math.max(70,Math.min(Study.W-70,x))+'px';el.style.top=Math.max(34,Math.min(Study.H-8,y-14))+'px'}
+function selectStudy(a3,fly=true){const f=world&&world.get(a3);if(!f||!Study.path)return;Study.sel=a3;
+ $('#sland').querySelectorAll('.sel').forEach(p=>p.classList.remove('sel'));const el=$('#sland').querySelector(`[data-a="${a3}"]`);if(el){el.classList.add('sel');el.parentNode.appendChild(el)}
+ const[[x0,y0],[x1,y1]]=Study.path.bounds(f.main);Study.anchor=[(x0+x1)/2,y0];
+ const lb=$('#slabel');lb.innerHTML=`<b>${esc(f.c.name)}</b><span>${esc(f.c.cont)}</span>`;lb.classList.remove('hidden');
+ if(fly){const bw=Math.max(x1-x0,1),bh=Math.max(y1-y0,1),k=Math.max(Study.v.k,Math.min(14,.35*Study.W/bw,.35*Study.H/bh));setSV({k,x:Study.W/2-k*(x0+x1)/2,y:Study.H/2-k*(y0+y1)/2})}else placeLabel()}
+{const s=$('#smap'),pts=new Map();let start=null,moved=0,pinch=null;
+ s.addEventListener('pointerdown',e=>{s.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1){start={x:e.clientX,y:e.clientY,t:performance.now()};moved=0}pinch=null});
+ s.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+  const r=s.getBoundingClientRect();
+  if(pts.size===1){const v=Study.v;setSV({k:v.k,x:v.x+dx,y:v.y+dy})}
+  else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2-r.left,my=(a[1]+b[1])/2-r.top;
+   if(pinch){zoomAt(d/pinch.d,mx,my);const v=Study.v;setSV({k:v.k,x:v.x+(mx-pinch.mx),y:v.y+(my-pinch.my)})}pinch={d,mx,my}}});
+ const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+  if(pts.size===0&&start&&moved<8&&performance.now()-start.t<500){const hit=document.elementFromPoint(e.clientX,e.clientY);const a=hit&&hit.getAttribute&&hit.getAttribute('data-a');if(a)selectStudy(a,false);else{Study.sel=null;$('#sland').querySelectorAll('.sel').forEach(p=>p.classList.remove('sel'));hideLabel()}}};
+ s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up);
+ s.addEventListener('wheel',e=>{e.preventDefault();const r=s.getBoundingClientRect();zoomAt(Math.pow(1.0018,-e.deltaY),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ s.addEventListener('dblclick',e=>{const r=s.getBoundingClientRect();zoomAt(2,e.clientX-r.left,e.clientY-r.top)});
+ $('#zIn').onclick=()=>zoomAt(1.6,Study.W/2,Study.H/2);$('#zOut').onclick=()=>zoomAt(1/1.6,Study.W/2,Study.H/2);$('#zReset').onclick=()=>{Study.sel=null;$('#sland').querySelectorAll('.sel').forEach(p=>p.classList.remove('sel'));hideLabel();setSV({k:1,x:0,y:0})};
+ new ResizeObserver(()=>{if(!$('#study').classList.contains('hidden')&&Study.tab==='map'){Study.built=Study.built&&s.clientWidth===Study.W&&s.clientHeight===Study.H;drawStudyMap()}}).observe(s);
+ const fi=$('#sFind'),fs=$('#sFindSug');
+ fi.addEventListener('input',()=>{const L=suggest(fi.value).filter(x=>world&&world.has(x.c.a3)).slice(0,6);fs.innerHTML=L.map(x=>`<button data-a="${x.c.a3}">${esc(x.c.name)}</button>`).join('');fs.classList.toggle('hidden',!L.length)});
+ fs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;selectStudy(b.dataset.a);fi.value='';fs.innerHTML='';fs.classList.add('hidden');fi.blur()});
+ fi.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=fs.querySelector('button');if(b)b.click()}});
+ $('#sTabs').onclick=e=>{const b=e.target.closest('button');if(b)setStudyTab(b.dataset.v)};
+ $('#sHome').onclick=()=>{show('setup');refreshSetupHist()};}
+function buildFlags(){const g=$('#fGrid');if(!flags){g.innerHTML='<p class="note">Loading flags…</p>';setTimeout(()=>{if(Study.tab==='flags')buildFlags()},600);return}
+ const q=norm($('#fFind').value||''),list=C.filter(c=>(Study.cont==='All'||c.cont===Study.cont)&&(!q||norm(c.name).includes(q)||c.al.some(a=>norm(a).includes(q)))).sort((a,b)=>a.name.localeCompare(b.name));
+ $('#fCont').innerHTML=['All',...CONTS].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${Study.cont===c}">${c}</button>`).join('');
+ $('#fCount').textContent=`${list.length} flag${list.length===1?'':'s'}`;
+ g.classList.toggle('named',Study.all);
+ g.innerHTML=list.map(c=>`<button class="fcard" data-a="${c.a3}" aria-label="Flag">${flags==='emoji'?`<span class="fe">${emoji(c.a2)}</span>`:`<img alt="" src="${flags[c.a3]}">`}<span class="fn"><b>${esc(c.name)}</b><small>${esc(c.cont)}</small></span></button>`).join('')||'<p class="note">No flags match.</p>'}
+$('#fGrid').addEventListener('click',e=>{const b=e.target.closest('.fcard');if(b)b.classList.toggle('on')});
+$('#fCont').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Study.cont=b.dataset.c;buildFlags()});
+$('#fFind').addEventListener('input',buildFlags);
+$('#fAll').addEventListener('change',e=>{Study.all=e.target.checked;$('#fGrid').classList.toggle('named',Study.all);$('#fGrid').querySelectorAll('.fcard').forEach(c=>c.classList.remove('on'))});
+
+$('#stMap').onclick=()=>openStudy('map');$('#stFlags').onclick=()=>openStudy('flags');
 /* ---------- boot ---------- */
 $('#btnStart').onclick=()=>{if(settings.play==='solo'){if(settings.mode==='flags'?!flags:!world)return;const nm=$('#ns').value.trim()||'Player';try{localStorage.setItem('geoduel.player',nm)}catch(e){}return startGame([nm],chal?{seed:chal.seed,chal:chal.score}:{})}const n=[$('#n0').value.trim()||'Team 1',$('#n1').value.trim()||'Team 2'];if(slug(n[0])===slug(n[1])){$('#poolNote').innerHTML='<span class="err">Give the two teams different names.</span>';return}if(settings.mode==='flags'?!flags:!world)return;startGame(n)};
 try{$('#ns').value=localStorage.getItem('geoduel.player')||''}catch(e){}
