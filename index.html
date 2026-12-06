@@ -40,7 +40,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(14px,2.5vw,28px) max(3vw,14px)
 .htext{position:relative;z-index:1;padding:clamp(22px,4vw,48px);min-width:0}
 .kick{display:inline-flex;align-items:center;gap:7px;font:600 13px Inter,system-ui,sans-serif;color:#fff;background:#ffffff24;border:1px solid #ffffff40;padding:5px 12px;border-radius:99px;margin-bottom:10px}
 .kick svg{width:15px;height:15px}
-.wordmark{margin:0;font:700 clamp(58px,9.5vw,112px)/.9 "Barlow Condensed",Inter,system-ui,sans-serif;letter-spacing:-.01em;transform:skewX(-9deg);transform-origin:left bottom;display:inline-flex;position:relative;text-shadow:0 6px 28px #0a2a6a55}
+.wordmark{margin:0;font:700 clamp(48px,7.6vw,88px)/.9 "Barlow Condensed",Inter,system-ui,sans-serif;letter-spacing:-.01em;transform:skewX(-9deg);transform-origin:left bottom;display:inline-flex;position:relative;text-shadow:0 6px 28px #0a2a6a55}
 .wordmark .wg{color:#fff}.wordmark .wr{color:#ffd36a;position:relative}
 .wordmark .wr::after{content:"";position:absolute;left:4%;right:-6%;bottom:-.06em;height:.09em;border-radius:99px;background:repeating-linear-gradient(90deg,#fff 0 .3em,#14203d .3em .6em);opacity:.9}
 .hero h2{margin:16px 0 8px;font:700 clamp(20px,2.6vw,28px)/1.1 Inter,system-ui,sans-serif;color:#fff}
@@ -277,7 +277,7 @@ td .del{min-height:34px;font-size:13px;padding:0 10px}
  .ans .go{grid-column:1/-1}
  .res,.res.one{grid-template-columns:minmax(0,1fr)}
  .dact{align-items:stretch;width:100%}
- .hero{grid-template-columns:minmax(0,1fr);min-height:0}.hglobe{order:-1;padding:14px 0 0}.hglobe svg{width:min(78%,280px)}.htext{padding:4px 20px 22px}.wordmark{font-size:64px}
+ .hero{grid-template-columns:minmax(0,1fr);min-height:0}.hglobe{order:-1;padding:12px 0 0}.hglobe svg{width:min(66%,240px)}.htext{padding:2px 20px 20px}.wordmark{font-size:54px}
  .dgrid{grid-template-columns:minmax(0,1fr)}
  .uscols{grid-template-columns:minmax(0,1fr)}
  .ustats .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ustats .tile{padding:8px 9px}.ustats .tile .v{font-size:21px}.ustats .tile .l{font-size:12px}
@@ -357,6 +357,66 @@ body.light .studycard{box-shadow:0 10px 28px -16px #1d3a7055}
 .fcard .fn b{display:block;font-size:14px}.fcard .fn small{font-size:11px;color:#c9d5ee}
 .fcard.on .fn,.fgrid.named .fcard .fn{transform:none}
 @media(max-width:600px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sstage{height:calc(var(--vvh,100dvh) - 210px);min-height:300px}#study h1{font-size:32px}}
+
+/* Podium home */
+body.light{--bg:#ffffff;background:#ffffff}
+#heroT[hidden],#heroP[hidden]{display:none!important}
+#rulesSolo,#rulesDuo{display:none!important}
+.hero p.tagline{display:block;background:none;padding:0;border-radius:0;max-width:300px}
+body.light .topo-bg{display:none}
+#setup{max-width:760px;margin:0 auto}
+.kdot{width:8px;height:8px;border-radius:99px;background:#ffd36a;flex:none}
+.hero .tagline{margin:12px 0 0;color:#fff;font:600 16px/1.35 Inter,system-ui,sans-serif;max-width:300px}
+.hero{margin-bottom:16px}
+.urow{display:flex;gap:10px;align-items:flex-end}
+.ufield{flex:1;min-width:0}.ufield label{display:block;font:600 12px Inter,system-ui,sans-serif;color:var(--mute);margin-bottom:6px}
+.ufield input{width:100%;height:50px;border-radius:12px;border:2px solid #e3e9f4;background:#f7f9fd;color:#14203d;padding:0 14px;font:600 18px Inter,system-ui,sans-serif}
+.ufield input:focus{outline:none;border-color:#2f6bff}
+.streak{height:50px;border-radius:12px;background:#f1f4fa;display:grid;place-content:center;padding:0 14px;text-align:center;line-height:1.05}
+.streak b{font:800 20px/1 "Barlow Condensed",Inter,system-ui,sans-serif}.streak span{font:600 11px Inter,system-ui,sans-serif;color:var(--mute)}
+#soloCard{max-width:none;margin:0}
+#soloCard .hist{margin-top:6px;min-height:0}
+#dailyCard{max-width:none;margin:16px 0 0;background:none;border:0;padding:0;box-shadow:none!important;backdrop-filter:none}
+.dtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dtile{border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px;min-height:190px;color:#fff}
+.dtile.m{background:#ff6a5a}.dtile.f{background:#14203d}
+.dtile svg{width:34px;height:34px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dtile.m svg{stroke:#fff}.dtile.f svg{stroke:#ffd36a}
+.dtile h3{margin:0;font:800 30px/1 "Barlow Condensed",Inter,system-ui,sans-serif;font-style:italic}
+.dtile .dm{font:600 13px Inter,system-ui,sans-serif;opacity:.92}
+.dtile button{margin-top:auto;min-height:46px;border-radius:12px;font:700 16px Inter,system-ui,sans-serif}
+.dtile.m .dPlay{background:#fff;color:#e0483a;border:0}.dtile.f .dPlay{background:#ffd36a;color:#14203d;border:0}
+.dtile .dShare{background:transparent;color:#fff;border:1px solid #ffffff66}
+.podium{margin-top:14px;border-radius:20px;background:#f7f9fd;padding:16px}
+.podhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.podhead h3{margin:0;font:800 26px/1 "Barlow Condensed",Inter,system-ui,sans-serif;font-style:italic}
+.ptog{display:flex;background:#e8edf6;border-radius:10px;padding:3px;gap:3px}
+.ptog button{min-height:32px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#5a6987;font:600 13px Inter,system-ui,sans-serif}
+.ptog button[aria-pressed=true]{background:#fff;color:#14203d;box-shadow:0 2px 8px -4px #14203d55}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin-top:14px;text-align:center}
+.steps .pn{font:700 14px Inter,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.steps .ps2{font:600 12px Inter,system-ui,sans-serif;color:var(--mute)}
+.steps .blk{margin-top:6px;border-radius:12px 12px 4px 4px;display:grid;place-items:center;font:800 28px "Barlow Condensed",Inter,system-ui,sans-serif;color:#14203d}
+.steps .s1 .blk{height:88px;background:#ffd36a;font-size:34px}.steps .s2 .blk{height:62px;background:#cfd8ea}.steps .s3 .blk{height:46px;background:#e8b98f;font-size:24px}
+.steps .me .pn{color:#2f6bff}
+.podempty{margin:14px 0 4px;color:var(--mute);font-size:14px}
+.seeall{margin-top:10px;background:none;border:0;padding:0;min-height:32px;color:#2f6bff;font:600 14px Inter,system-ui,sans-serif}
+.practice{margin-top:24px}
+.ph{margin:0 0 10px;font:800 26px/1 "Barlow Condensed",Inter,system-ui,sans-serif;font-style:italic}
+.pcard{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;border-radius:20px;border:2px solid #e3e9f4;padding:14px}
+.pcard .set{background:none;border:0;padding:0;box-shadow:none!important;backdrop-filter:none;transform:none!important}
+.pcard .set h3{font:600 12px Inter,system-ui,sans-serif;color:var(--mute);margin:0 0 6px}
+.pcard .seg{background:#f1f4fa;border-radius:12px;padding:4px;gap:4px;flex-wrap:nowrap}
+.pcard .seg button{flex:1 1 0;min-width:0;border:0;background:transparent;color:#5a6987;min-height:40px;font-size:14px;padding:0 6px}
+body.light .pcard .seg button[aria-pressed=true]{background:#fff;color:#14203d;border:0;box-shadow:0 2px 8px -4px #14203d55}
+.pcard .start{align-items:stretch;gap:6px}
+.pcard .start .primary{width:100%;min-height:56px;font-size:24px;padding:0;border-radius:14px}
+body.light .pcard .start .primary{background:#2f6bff;border-color:#2f6bff}
+.pcard .note{font-size:13px}
+.practice .teams{margin-bottom:12px}
+.morebtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 8px}
+.morebtns button{min-height:56px;border-radius:16px;border:0;background:#f1f4fa;color:#14203d;font:700 15px Inter,system-ui,sans-serif}
+.morebtns button:hover{background:#e6ebf5}
+@media(max-width:600px){.dtile{min-height:176px;padding:14px}.dtile h3{font-size:27px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(prefers-reduced-motion:reduce){.turnflash.go{opacity:1}}
 </style>
@@ -382,9 +442,9 @@ body.light .studycard{box-shadow:0 10px 28px -16px #1d3a7055}
     <g class="streaks" stroke="#fff" stroke-linecap="round"><path d="M40 140h150" stroke-opacity=".18" stroke-width="5"/><path d="M10 176h110" stroke-opacity=".12" stroke-width="4"/><path d="M70 300h170" stroke-opacity=".14" stroke-width="5"/><path d="M640 90h120" stroke-opacity=".1" stroke-width="4"/></g>
     <rect x="0" y="398" width="1200" height="22" fill="url(#chk)" opacity=".22"/>
    </svg>
-   <div class="htext"><div class="kick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h13l-2.5 4L18 12H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 4h3v4H8zM11 8h3v4h-3zM14 4h2.6l-1 2H14z" fill="currentColor"/></svg>Geography Race</div>
+   <div class="htext"><div class="kick"><span class="kdot"></span><span id="nextDaily">Geography Race</span></div>
     <h1 class="wordmark" aria-label="GeoRace"><span class="wg">Geo</span><span class="wr">Race</span></h1>
-    <h2 id="heroT">Find the countries</h2><p id="heroP">+100 right · −20 wrong · −50 skip</p></div>
+    <p class="tagline">The world is the track. Beat the clock.</p><h2 id="heroT" hidden>Find the countries</h2><p id="heroP" hidden>+100 right · −20 wrong · −50 skip</p></div>
    <div class="hglobe"><svg id="globe" viewBox="0 0 440 440" aria-hidden="true">
     <defs>
      <radialGradient id="gOcean" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#7cc0ff"/><stop offset=".55" stop-color="#2f7ae0"/><stop offset="1" stop-color="#173f8f"/></radialGradient>
@@ -401,36 +461,32 @@ body.light .studycard{box-shadow:0 10px 28px -16px #1d3a7055}
    </svg></div>
   </div>
   <div class="chal hidden" id="chal"></div>
-  <div class="solo-card hidden" id="soloCard"><div class="tcard" style="--c:var(--b)"><label for="ns">Username</label><input id="ns" maxlength="28" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username"><div class="hist" id="hs"></div></div></div>
-  <div class="ustats hidden" id="userStats"></div>
+  <div class="solo-card hidden" id="soloCard">
+   <div class="urow"><div class="ufield"><label for="ns">Racer</label><input id="ns" maxlength="28" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Username"></div>
+    <div class="streak hidden" id="streakChip"><b>0 days</b><span>streak</span></div></div>
+   <div class="hist" id="hs"></div>
+  </div>
   <div class="daily hidden" id="dailyCard"></div>
-  <div class="free hidden" id="freeH">Practice</div>
-  <div class="teams" id="teams">
-   <div class="tcard" style="--c:var(--a)"><label for="n0">Team 1</label><input id="n0" maxlength="28" autocomplete="off" placeholder="Team name" value="Red Team"><div class="hist" id="h0"></div></div>
-   <div class="vs">VS</div>
-   <div class="tcard" style="--c:var(--b)"><label for="n1">Team 2</label><input id="n1" maxlength="28" autocomplete="off" placeholder="Team name" value="Blue Team"><div class="hist" id="h1"></div></div>
+  <div class="ustats hidden" id="userStats"></div>
+  <div class="practice">
+   <h2 class="ph" id="pracH">Practice laps</h2>
+   <div class="free hidden" id="freeH"></div>
+   <div class="teams" id="teams">
+    <div class="tcard" style="--c:var(--a)"><label for="n0">Team 1</label><input id="n0" maxlength="28" autocomplete="off" placeholder="Team name" value="Red Team"><div class="hist" id="h0"></div></div>
+    <div class="vs">VS</div>
+    <div class="tcard" style="--c:var(--b)"><label for="n1">Team 2</label><input id="n1" maxlength="28" autocomplete="off" placeholder="Team name" value="Blue Team"><div class="hist" id="h1"></div></div>
+   </div>
+   <div class="pcard settings">
+    <div class="set hidden"><div class="seg" id="sPlay"><button data-v="solo" aria-pressed="true">Solo</button><button data-v="duo">Two teams</button></div></div>
+    <div class="set"><h3>Game</h3><div class="seg" id="sMode"><button data-v="map" aria-pressed="true">Map</button><button data-v="flags">Flags</button></div></div>
+    <div class="set"><h3 id="clkH">Clock</h3><div class="seg six" id="sTime"><button data-v="45">45s</button><button data-v="60" aria-pressed="true">1m</button><button data-v="90">90s</button><button data-v="120">2m</button><button data-v="180">3m</button><button data-v="300">5m</button></div></div>
+    <div class="set" id="setPool"><h3>Countries</h3><div class="seg" id="sPool"><button data-v="std" aria-pressed="true">Standard</button><button data-v="all">Every nation</button></div></div>
+    <div class="set" id="setWin"><h3>Winner</h3><div class="seg" id="sWin"><button data-v="clock" aria-pressed="true">Last clock</button><button data-v="points">Most points</button></div></div>
+    <div class="start"><button class="primary" id="btnStart" disabled>Loading map…</button><div class="note" id="poolNote">Loading…</div></div>
+   </div>
+   <div class="rules hidden" id="rulesSolo"></div><div class="rules hidden" id="rulesDuo"></div>
+   <div class="morebtns"><button id="goDuo">Team duel</button><button id="stMap">Study</button><button id="stFlags" class="hidden">Flags</button></div>
   </div>
-  <div class="settings">
-   <div class="set"><h3><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.6.2 4.4 1.8 5 4.8"/></svg><span>Players</span></h3><div class="seg" id="sPlay"><button data-v="solo" aria-pressed="true">Solo</button><button data-v="duo">Two teams</button></div></div>
-   <div class="set"><h3><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 2.8-3 15.2 0 18M12 3c3 2.8 3 15.2 0 18"/></svg><span>Game</span></h3><div class="seg" id="sMode"><button data-v="map" aria-pressed="true">Find on the map</button><button data-v="flags">Name the flag</button></div></div>
-   <div class="set"><h3><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 3h5"/></svg><span id="clkH">Clock per team</span></h3><div class="seg" id="sTime"><button data-v="45">45s</button><button data-v="60" aria-pressed="true">1 min</button><button data-v="90">90s</button><button data-v="120">2 min</button><button data-v="180">3 min</button><button data-v="300">5 min</button></div></div>
-   <div class="set" id="setPool"><h3><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Countries</span></h3><div class="seg" id="sPool"><button data-v="std" aria-pressed="true">Standard</button><button data-v="all">Every nation</button></div></div>
-   <div class="set" id="setWin"><h3><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg><span>Winner decided by</span></h3><div class="seg" id="sWin"><button data-v="clock" aria-pressed="true">Last clock standing</button><button data-v="points">Most points</button></div></div>
-  </div>
-  <div class="start"><button class="primary" id="btnStart" disabled>Loading map…</button><div class="note" id="poolNote">Loading…</div></div>
-  <div class="rules hidden" id="rulesSolo">
-   <div><b>Correct</b>+100</div>
-   <div><b>Wrong</b>−20, −5 seconds</div>
-   <div><b>Skip</b>−50, −5 seconds</div>
-   <div><b>Share</b>Friends get the same countries</div>
-  </div>
-  <div class="rules" id="rulesDuo">
-   <div><b>Correct</b>+100, clock switches</div>
-   <div><b>Wrong</b>−20, −5 seconds</div>
-   <div><b>Skip</b>−50, −5 seconds</div>
-   <div><b>Game over</b>A clock hits zero</div>
-  </div>
-  <div class="studybar"><span class="sbt">Study</span><div class="seg"><button id="stMap">Map</button><button id="stFlags">Flags</button></div></div>
  </section>
 
  <section id="game" class="hidden">
@@ -611,9 +667,9 @@ async function loadFlags(){
  flags='emoji'}
 function showFlag(c){const v=$('#flagv');v.classList.remove('ok');v.innerHTML=flags==='emoji'?`<div class="card"><div class="emo">${emoji(c.a2)}</div></div>`:`<div class="card"><img alt="Flag to identify" src="${flags[c.a3]}"></div>`}
 function updateStart(){const b=$('#btnStart'),fl=settings.mode==='flags',ready=fl?!!flags:!!world,solo=settings.play==='solo';$('#setPool').classList.toggle('hidden',fl);
- $('#teams').classList.toggle('hidden',solo);$('#soloCard').classList.toggle('hidden',!solo);$('#dailyCard').classList.toggle('hidden',!solo);$('#freeH').classList.toggle('hidden',!solo);queueUserStats();if(solo){clearTimeout(updateStart.t);updateStart.t=setTimeout(renderDaily,250)}$('#setWin').classList.toggle('hidden',solo);$('#rulesSolo').classList.toggle('hidden',!solo);$('#rulesDuo').classList.toggle('hidden',solo);$('#clkH').textContent=solo?'Clock':'Clock per team';$('#heroP').textContent=solo?'+100 right · −20 wrong · −50 skip':'Right answer passes the clock · wrong −20 and 5s';$('#btnRecords').textContent=solo?'Leaderboard':'Records';
+ $('#teams').classList.toggle('hidden',solo);$('#soloCard').classList.toggle('hidden',!solo);$('#dailyCard').classList.toggle('hidden',!solo);$('#freeH').classList.toggle('hidden',!solo);queueUserStats();if(solo){clearTimeout(updateStart.t);updateStart.t=setTimeout(renderDaily,250)}$('#setWin').classList.toggle('hidden',solo);$('#rulesSolo').classList.toggle('hidden',!solo);$('#rulesDuo').classList.toggle('hidden',solo);$('#clkH').textContent=solo?'Clock':'Clock per team';$('#pracH').textContent=solo?'Practice laps':'Team duel';$('#goDuo').textContent=solo?'Team duel':'Solo';$('#userStats').classList.toggle('hidden',!solo||$('#userStats').classList.contains('hidden'));$('#heroP').textContent=solo?'+100 right · −20 wrong · −50 skip':'Right answer passes the clock · wrong −20 and 5s';$('#btnRecords').textContent=solo?'Leaderboard':'Records';
  $('#heroT').textContent=solo?(fl?'Name the flags':'Find the countries'):'Team duel';
- b.disabled=!ready;b.textContent=ready?(solo?(chal?'Take the challenge':'Start practice run'):'Start the duel'):fl?'Loading flags…':(world===false?'Map unavailable':'Loading map…');
+ b.disabled=!ready;b.textContent=ready?(solo?(chal?'Take the challenge':'Start practice'):'Start the duel'):fl?'Loading flags…':(world===false?'Map unavailable':'Loading map…');
  if(!fl&&world===false){$('#poolNote').innerHTML='<span class="err">Map failed to load. Try reopening, or play flags.</span>';return}
  if(!ready){$('#poolNote').textContent=fl?'Loading flags…':'Loading map…';return}poolNote()}
 const STD_MIN=1000/40589641; // ~1,000 km² in steradians
@@ -792,7 +848,7 @@ async function endSolo(){if(G.daily)return endDaily();const t=G.teams[0],s=stats
  if(rec.games.length>400)rec.games=rec.games.slice(-400);
  Store.putSolo(rec);UserStats.add(t.name,[runOf(G.chal?'challenge':'practice',s,t)]);
  const code=`ch-${G.mode[0]}-${G.pool[0]}-${G.time}-${G.seed}-${t.score<0?'n'+(-t.score):t.score}`,link=SHARE_URL+'#'+code;
- const txt=`🌍 Geo Race solo · ${boardLabel(board)}\n${t.score.toLocaleString()} pts · ${s.correct} ${G.mode==='flags'?'flags':'countries'} · avg ${s.correct?fmtS(s.avg):'–'} per answer\nCan you beat me? Same ${G.mode==='flags'?'flags':'countries'}, same order:\n${link}`;
+ const txt=`🌍 GeoRace solo · ${boardLabel(board)}\n${t.score.toLocaleString()} pts · ${s.correct} ${G.mode==='flags'?'flags':'countries'} · avg ${s.correct?fmtS(s.avg):'–'} per answer\nCan you beat me? Same ${G.mode==='flags'?'flags':'countries'}, same order:\n${link}`;
  const runs=soloRuns(board),avgScore=Math.round(runs.reduce((a,g)=>a+g.score,0)/runs.length);
  const pbTxt=prevBest===null?'First run on this setup':t.score>prevBest?`<span class="pb">New personal best</span> · previous ${prevBest.toLocaleString()}`:`Personal best ${prevBest.toLocaleString()}`;
  const chTxt=G.chal?(t.score>G.chal?` · <span class="pb">Challenge beaten</span> (target ${G.chal.toLocaleString()})`:t.score===G.chal?` · Tied the challenge`:` · ${(G.chal-t.score).toLocaleString()} short of the ${G.chal.toLocaleString()} challenge`):'';
@@ -841,7 +897,7 @@ const Daily={me:null,
   try{await ref.set(cur);this.me=cur;return'ok'}catch(x){return'denied'}}
 };
 function gridOf(seen){return seen.map(x=>x.res==='ok'?(x.wrong?'🟨':'🟩'):x.res==='pass'?'🟥':'⬛').join('').replace(/(\S{10})/gu,'$1\n').trim()}
-function dailyText(c,e){return`Geo Race Daily #${c.no} ${c.mode==='flags'?'🏳️ Flags':'🌍 Map'}\n${e.score.toLocaleString()} pts · ${e.correct} ${c.mode==='flags'?'flags':'countries'} · avg ${e.avg?fmtS(e.avg):'–'}\n${e.grid||''}\nPlay today's: ${SHARE_URL}#daily`}
+function dailyText(c,e){return`GeoRace Daily #${c.no} ${c.mode==='flags'?'🏳️ Flags':'🌍 Map'}\n${e.score.toLocaleString()} pts · ${e.correct} ${c.mode==='flags'?'flags':'countries'} · avg ${e.avg?fmtS(e.avg):'–'}\n${e.grid||''}\nPlay today's: ${SHARE_URL}#daily`}
 function shareBox(txt,title,note){const sms='sms:?&body='+encodeURIComponent(txt);
  return`<div class="panel share"><h3>${title}</h3>${note?`<p class="note">${note}</p>`:''}<textarea readonly class="shareTxt">${esc(txt)}</textarea><div class="row2"><button class="primary btnCopy">Copy result</button><a class="btn" href="${esc(sms)}">Text it</a></div></div>`}
 function wireShare(root,txt){root.querySelectorAll('.btnCopy').forEach(b=>b.onclick=()=>{const ta=b.closest('.share').querySelector('textarea');const fail=()=>{ta.focus();ta.select();b.textContent='Select all and copy'};
@@ -868,18 +924,26 @@ const DailyNames={
 function nameRows(list){return list?list.filter(e=>typeof e.score==='number').map(e=>({id:e.id,name:e.name||'Player',b:e})).sort((a,b)=>b.b.score-a.b.score||(a.b.avg||9e9)-(b.b.avg||9e9)):null}
 function dailyTable(rows,me){return rows&&!rows.length?'<p class="note">No scores yet today.</p>':lbTable(rows,me)}
 let drSeq=0;
+let podMode='map',podAll=false;
 async function renderDaily(){const el=$('#dailyCard');if(!el)return;const my=++drSeq;const date=todayKey(),cs2=[dailyCfg(date,'map'),dailyCfg(date,'flags')],name=$('#ns').value.trim();
- const dt=new Date(Date.UTC(...date.split('-').map((v,i)=>i===1?v-1:+v),12)).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
  if(!el.innerHTML)el.innerHTML='<p class="note">Loading…</p>';
  const lists=await Promise.all(cs2.map(c=>DailyNames.list(c.key)));if(my!==drSeq)return;
  const ent=cs2.map((c,i)=>{const m=DailyNames.mine(lists[i],name);if(m)return{e:m,why:'name'};const d=Daily.entry(c.key);return d?{e:d,why:'device'}:null});
- const half=(c,i)=>{const x=ent[i],e=x&&x.e,ready=c.mode==='flags'?flags:world;
-  const act=x?(typeof e.score==='number'?`<div class="dscore"><b>${e.score.toLocaleString()}</b> pts today${x.why==='device'&&e.name&&nameKey(e.name)!==nameKey(name)?` as ${esc(e.name)}`:''}</div><button class="dShare">Share result</button>`:`<div class="dscore">Played today${e.name&&nameKey(e.name)!==nameKey(name)?` as ${esc(e.name)}`:''}</div>`):`<button class="primary dPlay" data-m="${c.mode}" ${ready?'':'disabled'}>Play ${c.mode==='flags'?'flags':'map'}</button>`;
-  return`<div class="dhalf" data-k="${c.key}"><div class="dk">${c.mode==='flags'?'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>Flags':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 2.8-3 15.2 0 18M12 3c3 2.8 3 15.2 0 18"/></svg>Map'}</div><h2>${c.mode==='flags'?'Name the flag':'Find on the map'}</h2>
-  <div class="dact">${act}</div><div class="sec">Today's top 10</div><div class="dBoard">${dailyTable(nameRows(lists[i]),name)}</div><div class="dShareBox"></div></div>`};
- el.innerHTML=`<div class="dk">Daily challenges #${cs2[0].no} · ${esc(dt)}</div><p class="note" style="text-align:left;margin:2px 0 12px">One try each · same for everyone · resets at midnight</p><div class="dgrid">${cs2.map(half).join('')}</div>`;
+ const ico={map:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3-3 15 0 18M12 3c3 3 3 15 0 18"/></svg>',flags:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h12l-2 4 2 4H5"/></svg>'};
+ const tile=(c,i)=>{const x=ent[i],e=x&&x.e,ready=c.mode==='flags'?flags:world,other=e&&e.name&&nameKey(e.name)!==nameKey(name)?` as ${esc(e.name)}`:'';
+  const meta=x?(typeof e.score==='number'?`Done · ${e.score.toLocaleString()} pts${other}`:`Played today${other}`):`#${c.no} · ${c.time}s · one try`;
+  const btn=x?(typeof e.score==='number'?`<button class="dShare" data-i="${i}">Share</button>`:''):`<button class="dPlay" data-m="${c.mode}" ${ready?'':'disabled'}>Race</button>`;
+  return`<div class="dtile ${c.mode==='flags'?'f':'m'}">${ico[c.mode]}<h3>${c.mode==='flags'?'Flag daily':'Map daily'}</h3><div class="dm">${meta}</div>${btn}</div>`};
+ const pi=podMode==='flags'?1:0,rows=nameRows(lists[pi])||[],top=[rows[1],rows[0],rows[2]];
+ const step=(r,cls,n)=>r?`<div class="${cls}${nameKey(r.name)===nameKey(name)?' me':''}"><div class="pn">${esc(r.name)}</div><div class="ps2">${r.b.score.toLocaleString()}</div><div class="blk">${n}</div></div>`:`<div class="${cls}"><div class="pn">&nbsp;</div><div class="ps2">&nbsp;</div><div class="blk" style="opacity:.35">${n}</div></div>`;
+ el.innerHTML=`<div class="dtiles">${cs2.map(tile).join('')}</div><div class="dShareBox"></div>
+ <div class="podium"><div class="podhead"><h3>Today's podium</h3><div class="ptog"><button data-p="map" aria-pressed="${podMode==='map'}">Map</button><button data-p="flags" aria-pressed="${podMode==='flags'}">Flags</button></div></div>
+ ${rows.length?`<div class="steps">${step(top[0],'s2',2)}${step(top[1],'s1',1)}${step(top[2],'s3',3)}</div>`:`<p class="podempty">No racers yet today. Take the top step.</p>`}
+ ${rows.length>3||podAll?`<button class="seeall">${podAll?'Hide full results':`See all ${rows.length} racers`}</button>`:''}${podAll?`<div style="margin-top:6px">${dailyTable(rows,name)}</div>`:''}</div>`;
  el.querySelectorAll('.dPlay').forEach(b=>b.onclick=()=>startDaily(b.dataset.m));
- cs2.forEach((c,i)=>{const h=el.querySelector(`.dhalf[data-k="${c.key}"]`),sb=h.querySelector('.dShare');if(sb)sb.onclick=()=>{const t=dailyText(c,ent[i].e),box=h.querySelector('.dShareBox');box.innerHTML=shareBox(t,'Share your result');wireShare(box,t);sb.remove()}})}
+ el.querySelectorAll('.dShare').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,t=dailyText(cs2[i],ent[i].e),box=el.querySelector('.dShareBox');box.innerHTML=shareBox(t,`Share your ${cs2[i].mode==='flags'?'flag':'map'} result`);box.style.marginTop='12px';wireShare(box,t)});
+ el.querySelectorAll('.ptog button').forEach(b=>b.onclick=()=>{podMode=b.dataset.p;renderDaily()});
+ const sa=el.querySelector('.seeall');if(sa)sa.onclick=()=>{podAll=!podAll;renderDaily()}}
 async function startDaily(mode){const c=dailyCfg(todayKey(),mode);if(c.mode==='flags'?!flags:!world)return;const nm=$('#ns').value.trim();
  if(!nm){$('#ns').focus();$('#hs').innerHTML='<span class="err">Add a username first</span>';$('#ns').scrollIntoView({block:'center'});return}
  try{localStorage.setItem('geoduel.player',nm)}catch(e){}
@@ -943,16 +1007,16 @@ function userAgg(runs){const A={games:runs.length,cont:{}};CONTS.forEach(c=>A.co
  let d=todayKey();if(!days.has(d))d=dayShift(d,-1);let st=0;while(days.has(d)){st++;d=dayShift(d,-1)}A.dstreak=st;
  A.recent=runs.slice(-14);A.since=runs.length?runs[0].t:null;return A}
 let usTimer=null,usSeq=0;
-async function renderUserStats(){const el=$('#userStats');if(!el)return;const name=$('#ns').value.trim();if(settings.play!=='solo'||!name){el.classList.add('hidden');return}
+async function renderUserStats(){const el=$('#userStats');if(!el)return;const name=$('#ns').value.trim();if(settings.play!=='solo'||!name){el.classList.add('hidden');$('#streakChip').classList.add('hidden');return}
  const my=++usSeq;el.classList.remove('hidden');if(!el.innerHTML)el.innerHTML='<p class="note">Loading stats…</p>';
  let u=await UserStats.get(name);if(my!==usSeq)return;
  if((!u||!u.runs||!u.runs.length)&&Store.solo&&Store.solo.games&&Store.solo.games.length&&slug(Store.solo.name||'')===slug(name)){
   const runs=Store.solo.games.map(g=>({t:g.t,kind:g.board==='daily'?'daily':g.chal?'challenge':'practice',d:g.daily,mode:g.mode,time:g.time,score:g.score,correct:g.correct,wrong:g.wrong,passes:g.passes,avg:g.avg,fast:g.fast,streak:g.streak,cont:g.cont}));
   u=await UserStats.add(name,runs,true)||u;if(my!==usSeq)return}
  const runs=(u&&u.runs)||[];
- if(!runs.length){el.innerHTML=`<div class="ushead"><h3>${esc(name)}</h3><span class="note">New player</span></div>`;return}
+ if(!runs.length){$('#streakChip').classList.add('hidden');el.innerHTML=`<div class="ushead"><h3>${esc(name)}</h3><span class="note">New player</span></div>`;return}
  const A=userAgg(runs),mx=Math.max(100,...A.recent.map(r=>r.score));
- lastStats={name:(u&&u.name)||name,A};
+ lastStats={name:(u&&u.name)||name,A};{const sc=$('#streakChip');sc.classList.toggle('hidden',!A.dstreak);sc.querySelector('b').textContent=A.dstreak+(A.dstreak===1?' day':' days')}
  el.innerHTML=`<div class="ushead"><h3>${esc((u&&u.name)||name)}</h3><span class="note">${A.games} game${A.games>1?'s':''}${A.since?' since '+new Date(A.since).toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}</span><button class="ussh" id="usShare">Share stats</button></div>
  <div class="tiles">${tile(A.bestMap!==null?A.bestMap.toLocaleString():'–','Best · map')}${tile(A.bestFlags!==null?A.bestFlags.toLocaleString():'–','Best · flags')}${tile(A.avgScore.toLocaleString(),'Avg score')}${tile(A.named.toLocaleString(),'Named')}
  ${tile(Math.round(A.acc*100)+'%','Accuracy')}${tile(A.dstreak?A.dstreak+' day'+(A.dstreak>1?'s':''):'–','Daily streak')}</div>
@@ -1080,7 +1144,10 @@ $('#fCont').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#fFind').addEventListener('input',buildFlags);
 $('#fAll').addEventListener('change',e=>{Study.all=e.target.checked;$('#fGrid').classList.toggle('named',Study.all);$('#fGrid').querySelectorAll('.fcard').forEach(c=>c.classList.remove('on'))});
 
-$('#stMap').onclick=()=>openStudy('map');$('#stFlags').onclick=()=>openStudy('flags');
+$('#stMap').onclick=()=>openStudy('map');
+$('#goDuo').onclick=()=>{$('#sPlay').querySelector(`button[data-v="${settings.play==='solo'?'duo':'solo'}"]`).click();$('#pracH').scrollIntoView({block:'start',behavior:'smooth'})};
+{const nd=$('#nextDaily');const tick=()=>{if(!nd||$('#setup').classList.contains('hidden'))return;try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(q=>[q.type,q.value]));
+ let left=86400-(+p.hour*3600+ +p.minute*60+ +p.second);const h=Math.floor(left/3600),m=Math.floor(left%3600/60),sec=left%60;nd.textContent=`Next dailies in ${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;if(left===86400||left<=1)setTimeout(renderDaily,1500)}catch(e){nd.textContent='Geography Race'}};tick();setInterval(tick,1000)}$('#stFlags').onclick=()=>openStudy('flags');
 /* ---------- boot ---------- */
 $('#btnStart').onclick=()=>{if(settings.play==='solo'){if(settings.mode==='flags'?!flags:!world)return;const nm=$('#ns').value.trim()||'Player';try{localStorage.setItem('geoduel.player',nm)}catch(e){}return startGame([nm],chal?{seed:chal.seed,chal:chal.score}:{})}const n=[$('#n0').value.trim()||'Team 1',$('#n1').value.trim()||'Team 2'];if(slug(n[0])===slug(n[1])){$('#poolNote').innerHTML='<span class="err">Give the two teams different names.</span>';return}if(settings.mode==='flags'?!flags:!world)return;startGame(n)};
 try{$('#ns').value=localStorage.getItem('geoduel.player')||''}catch(e){}
