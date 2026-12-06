@@ -169,6 +169,9 @@ body.light .set:hover{border-color:#9fb6da}
 .pb{color:var(--good);font-weight:600}
 .ustats{max-width:980px;margin:14px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 20px}
 .ushead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ussh{min-height:36px;padding:0 14px;font-size:14px;margin-left:auto}
+body.light .ussh{background:#1d4fa3;color:#fff;border-color:#1d4fa3}
+.sharepic{display:block;max-width:min(86vw,420px);max-height:calc(var(--vvh,100dvh) - 170px);width:auto;height:auto;margin:0 auto;border-radius:16px;box-shadow:0 20px 50px -18px #000}
 .ushead h3{margin:0;font:700 28px/1.1 "Barlow Condensed",Inter,system-ui,sans-serif}
 .ustats .tiles{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));margin:12px 0 4px}
 .uscols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
@@ -949,11 +952,59 @@ async function renderUserStats(){const el=$('#userStats');if(!el)return;const na
  const runs=(u&&u.runs)||[];
  if(!runs.length){el.innerHTML=`<div class="ushead"><h3>${esc(name)}</h3><span class="note">New player</span></div>`;return}
  const A=userAgg(runs),mx=Math.max(100,...A.recent.map(r=>r.score));
- el.innerHTML=`<div class="ushead"><h3>${esc((u&&u.name)||name)}</h3><span class="note">${A.games} game${A.games>1?'s':''}${A.since?' since '+new Date(A.since).toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}</span></div>
+ lastStats={name:(u&&u.name)||name,A};
+ el.innerHTML=`<div class="ushead"><h3>${esc((u&&u.name)||name)}</h3><span class="note">${A.games} game${A.games>1?'s':''}${A.since?' since '+new Date(A.since).toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}</span><button class="ussh" id="usShare">Share stats</button></div>
  <div class="tiles">${tile(A.bestMap!==null?A.bestMap.toLocaleString():'–','Best · map')}${tile(A.bestFlags!==null?A.bestFlags.toLocaleString():'–','Best · flags')}${tile(A.avgScore.toLocaleString(),'Avg score')}${tile(A.named.toLocaleString(),'Named')}
  ${tile(Math.round(A.acc*100)+'%','Accuracy')}${tile(A.dstreak?A.dstreak+' day'+(A.dstreak>1?'s':''):'–','Daily streak')}</div>
  <details class="more"><summary>More stats</summary><div class="tiles">${tile(A.avg?fmtS(A.avg):'–','Avg guess')}${tile(A.fast?fmtS(A.fast):'–','Fastest')}${tile(A.streak,'Best streak')}${tile(A.dailies,'Dailies played')}</div><div class="uscols"><div><div class="sec">Continents${A.weak?` <span class="weak">· work on ${esc(A.weak)}</span>`:''}</div>${contBars(A.cont,A.best,(k,n)=>n?Math.round(k/n*100)+'%':'–')}</div>
  <div><div class="sec">Recent scores</div><div class="spark">${A.recent.map(r=>`<i class="${r.mode==='flags'?'f':''}" style="height:${Math.max(4,r.score/mx*100)}%" title="${r.score}"></i>`).join('')}</div><div class="legend"><span><i></i>Map</span><span><i class="f"></i>Flags</span></div></div></div></details>`}
+/* ---------- shareable stats picture ---------- */
+let lastStats=null;
+async function statsImage(name,A){if(document.fonts&&document.fonts.ready)try{await document.fonts.ready}catch(e){}
+ const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const BC='"Barlow Condensed",Inter,system-ui,sans-serif',IN='Inter,system-ui,sans-serif';
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#173f8f');g.addColorStop(.55,'#2a6ad0');g.addColorStop(1,'#4f97ee');x.fillStyle=g;x.fillRect(0,0,W,H);
+ // contour lines
+ x.strokeStyle='rgba(255,255,255,.10)';x.lineWidth=2;[[140,260,1.1],[980,1180,3.7],[560,700,5.2]].forEach(([cx,cy,sd])=>{for(let i=1;i<=11;i++){const r=i*44;x.beginPath();for(let k=0;k<=96;k++){const t=k/96*Math.PI*2,rr=r*(1+.1*Math.sin(3*t+sd+i*.3)+.06*Math.sin(5*t+2*sd-i*.25));const px=cx+rr*Math.cos(t),py=cy+rr*.72*Math.sin(t);k?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.stroke()}});
+ // checker strip
+ for(let i=0;i<W/24;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?'rgba(20,32,61,.35)':'rgba(255,255,255,.35)';x.fillRect(i*24,H-48+j*24,24,24)}
+ // globe
+ const gx=870,gy=210,gr=130;const glow=x.createRadialGradient(gx,gy,gr*.6,gx,gy,gr*1.5);glow.addColorStop(0,'rgba(191,224,255,.45)');glow.addColorStop(1,'rgba(191,224,255,0)');x.fillStyle=glow;x.beginPath();x.arc(gx,gy,gr*1.5,0,7);x.fill();
+ const oc=x.createRadialGradient(gx-40,gy-50,10,gx,gy,gr);oc.addColorStop(0,'#7cc0ff');oc.addColorStop(.6,'#2f7ae0');oc.addColorStop(1,'#173f8f');x.fillStyle=oc;x.beginPath();x.arc(gx,gy,gr,0,7);x.fill();
+ if(world){const pr=d3.geoOrthographic().scale(gr).translate([gx,gy]).rotate([-10,-25]).clipAngle(90),gp=d3.geoPath(pr,x);x.save();x.beginPath();x.arc(gx,gy,gr,0,7);x.clip();
+  x.beginPath();gp(d3.geoGraticule10());x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;x.stroke();
+  x.beginPath();gp({type:'FeatureCollection',features:feats.map(f=>({type:'Feature',geometry:f.geom}))});x.fillStyle='#f2f7ff';x.fill();x.restore()}
+ // track ring
+ x.save();x.translate(gx,gy);x.rotate(-16*Math.PI/180);x.strokeStyle='rgba(20,32,61,.55)';x.lineWidth=16;x.beginPath();x.ellipse(0,0,gr*1.4,gr*.42,0,0,Math.PI);x.stroke();x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;x.setLineDash([10,12]);x.beginPath();x.ellipse(0,0,gr*1.4,gr*.42,0,0,Math.PI);x.stroke();x.setLineDash([]);
+ x.fillStyle='#ff6a5a';x.beginPath();x.roundRect?x.roundRect(gr*.95-18,gr*.3-10,36,20,8):x.rect(gr*.95-18,gr*.3-10,36,20);x.fill();x.restore();
+ // wordmark
+ x.save();x.translate(72,170);x.transform(1,0,-.16,1,0,0);x.font=`700 112px ${BC}`;x.fillStyle='#fff';x.fillText('Geo',0,0);const gw=x.measureText('Geo').width;x.fillStyle='#ffd36a';x.fillText('Race',gw,0);
+ const rw=x.measureText('Race').width;for(let i=0;i<10;i++){x.fillStyle=i%2?'#14203d':'#fff';x.fillRect(gw+6+i*rw/10,14,rw/10,9)}x.restore();
+ x.font=`600 26px ${IN}`;x.fillStyle='rgba(255,255,255,.85)';x.fillText('Geography Race · player stats',74,232);
+ // name
+ x.font=`700 92px ${BC}`;x.fillStyle='#fff';let nm=name;while(x.measureText(nm).width>700&&nm.length>3)nm=nm.slice(0,-2);if(nm!==name)nm+='…';x.fillText(nm,72,400);
+ x.font=`500 28px ${IN}`;x.fillStyle='rgba(255,255,255,.85)';x.fillText(`${A.games} game${A.games>1?'s':''}${A.since?' since '+new Date(A.since).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''}`,74,446);
+ // tiles
+ const T=[[A.bestMap!==null?A.bestMap.toLocaleString():'–','Best · map'],[A.bestFlags!==null?A.bestFlags.toLocaleString():'–','Best · flags'],[A.avgScore.toLocaleString(),'Average score'],[Math.round(A.acc*100)+'%','Accuracy'],[A.named.toLocaleString(),'Countries named'],[A.dstreak?A.dstreak+(A.dstreak>1?' days':' day'):'–','Daily streak']];
+ const tw=(W-144-2*24)/3,th=150;T.forEach(([v,l],i)=>{const tx=72+(i%3)*(tw+24),ty=490+Math.floor(i/3)*(th+24);x.fillStyle='rgba(255,255,255,.16)';x.beginPath();x.roundRect?x.roundRect(tx,ty,tw,th,22):x.rect(tx,ty,tw,th);x.fill();
+  x.fillStyle='#fff';x.font=`700 64px ${BC}`;x.fillText(v,tx+24,ty+84);x.font=`600 24px ${IN}`;x.fillStyle='rgba(255,255,255,.8)';x.fillText(l,tx+24,ty+124)});
+ // continents
+ let y=880;x.font=`700 30px ${IN}`;x.fillStyle='#fff';x.fillText('Continents',72,y);y+=26;
+ CONTS.forEach((c,i)=>{const[k,n]=A.cont[c],p=n?k/n:0,yy=y+i*52;x.font=`600 24px ${IN}`;x.fillStyle=c===A.best?'#ffd36a':'#fff';x.fillText(c+(c===A.best?' ★':''),72,yy+30);
+  x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.roundRect?x.roundRect(360,yy+12,520,22,11):x.rect(360,yy+12,520,22);x.fill();x.fillStyle=c===A.best?'#ffd36a':'#fff';if(p>0){x.beginPath();x.roundRect?x.roundRect(360,yy+12,Math.max(22,520*p),22,11):x.rect(360,yy+12,520*p,22);x.fill()}
+  x.font=`600 24px ${IN}`;x.fillStyle='#fff';x.textAlign='right';x.fillText(n?Math.round(p*100)+'%':'–',W-72,yy+32);x.textAlign='left'});
+ // footer
+ x.font=`600 26px ${IN}`;x.fillStyle='#fff';x.fillText('Play at '+SHARE_URL.replace(/^https?:\/\//,'').replace(/\/$/,''),72,H-80);
+ return cv}
+async function shareStats(){if(!lastStats)return;const{name,A}=lastStats;const cv=await statsImage(name,A);const url=cv.toDataURL('image/png');
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=blob?new File([blob],`GeoRace-${slug(name)}.png`,{type:'image/png'}):null;
+ const ov=$('#ov'),box=$('#ovBox');ov.classList.remove('hidden');
+ box.innerHTML=`<img src="${url}" alt="Stats picture" class="sharepic"><div class="row"><button class="primary" id="spShare">Share</button><a class="btn" id="spSave" href="${url}" download="GeoRace-${esc(slug(name))}.png">Save image</a><button id="spClose">Close</button></div><div class="sub" style="font-size:14px">Or press and hold the picture to save it</div>`;
+ const can=file&&navigator.canShare&&navigator.canShare({files:[file]});if(!can)$('#spShare').textContent='Copy image';
+ $('#spShare').onclick=async()=>{try{if(can){await navigator.share({files:[file],title:'My GeoRace stats'});return}await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);$('#spShare').textContent='Copied'}catch(e){if(!can)$('#spShare').textContent='Press and hold to save'}};
+ $('#spClose').onclick=()=>ov.classList.add('hidden')}
+
+$('#userStats').addEventListener('click',e=>{if(e.target.closest('#usShare'))shareStats()});
 function queueUserStats(){clearTimeout(usTimer);usTimer=setTimeout(()=>{renderUserStats();if(settings.play==='solo')renderDaily()},450)}
 
 /* ---------- home globe with race track ---------- */
