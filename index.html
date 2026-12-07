@@ -417,6 +417,18 @@ body.light .pcard .start .primary{background:#2f6bff;border-color:#2f6bff}
 .morebtns button{min-height:56px;border-radius:16px;border:0;background:#f1f4fa;color:#14203d;font:700 15px Inter,system-ui,sans-serif}
 .morebtns button:hover{background:#e6ebf5}
 @media(max-width:600px){.dtile{min-height:176px;padding:14px}.dtile h3{font-size:27px}}
+
+/* compact static banner */
+.hero{grid-template-columns:auto minmax(0,1fr)!important;min-height:0!important;align-items:center}
+.hero .hglobe{order:-1;padding:12px 0 12px 22px}
+.hero .emblem{width:124px;height:124px;display:block}
+.hero .htext{padding:16px 22px 18px 14px}
+.hero .kick{display:flex;width:fit-content;margin-bottom:6px;font-size:12px;padding:4px 10px}
+.hero .wordmark{display:flex;width:fit-content}
+.wordmark{font-size:clamp(40px,6vw,62px)!important}
+.hero .tagline{margin-top:10px;font-size:14px}
+.streaks path{animation:none!important}
+@media(max-width:600px){.hero .hglobe{padding:14px 0 14px 14px}.hero .emblem{width:74px;height:74px}.hero .htext{padding:14px 14px 16px 10px}.wordmark{font-size:42px!important}.hero .tagline{font-size:13px;margin-top:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(prefers-reduced-motion:reduce){.turnflash.go{opacity:1}}
 </style>
@@ -445,19 +457,17 @@ body.light .pcard .start .primary{background:#2f6bff;border-color:#2f6bff}
    <div class="htext"><div class="kick"><span class="kdot"></span><span id="nextDaily">Geography Race</span></div>
     <h1 class="wordmark" aria-label="GeoRace"><span class="wg">Geo</span><span class="wr">Race</span></h1>
     <p class="tagline">The world is the track. Beat the clock.</p><h2 id="heroT" hidden>Find the countries</h2><p id="heroP" hidden>+100 right · −20 wrong · −50 skip</p></div>
-   <div class="hglobe"><svg id="globe" viewBox="0 0 440 440" aria-hidden="true">
-    <defs>
-     <radialGradient id="gOcean" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#7cc0ff"/><stop offset=".55" stop-color="#2f7ae0"/><stop offset="1" stop-color="#173f8f"/></radialGradient>
-     <radialGradient id="gShade" cx=".35" cy=".3" r=".8"><stop offset=".55" stop-color="#0b1d4a" stop-opacity="0"/><stop offset="1" stop-color="#0b1d4a" stop-opacity=".45"/></radialGradient>
-     <radialGradient id="gGlow"><stop offset=".6" stop-color="#bfe0ff" stop-opacity=".45"/><stop offset="1" stop-color="#bfe0ff" stop-opacity="0"/></radialGradient>
-     <clipPath id="gClip"><circle cx="220" cy="220" r="140"/></clipPath>
-    </defs>
-    <circle cx="220" cy="220" r="185" fill="url(#gGlow)"/>
-    <g id="trackBack"></g>
-    <circle cx="220" cy="220" r="140" fill="url(#gOcean)"/>
-    <g clip-path="url(#gClip)"><path id="gGrat" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width=".8"/><path id="gLand" fill="#f2f7ff"/><path id="gHit" fill="#ff6a5a" stroke="#fff" stroke-width="1"/></g>
-    <circle cx="220" cy="220" r="140" fill="url(#gShade)"/>
-    <g id="trackFront"></g>
+   <div class="hglobe"><svg class="emblem" viewBox="0 0 120 120" role="img" aria-label="GeoRace logo: a globe circled by a race track">
+    <defs><radialGradient id="eOc" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8cc8ff"/><stop offset=".6" stop-color="#2f7ae0"/><stop offset="1" stop-color="#173f8f"/></radialGradient>
+     <pattern id="eChk" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="3" fill="#14203d"/><rect x="3" y="3" width="3" height="3" fill="#14203d"/></pattern></defs>
+    <g transform="rotate(-18 60 62)"><path d="M8 62 A52 17 0 0 1 112 62" fill="none" stroke="#14203d" stroke-opacity=".55" stroke-width="9"/></g>
+    <circle cx="60" cy="60" r="38" fill="url(#eOc)" stroke="#fff" stroke-width="2.5"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"><ellipse cx="60" cy="60" rx="16" ry="38"/><path d="M22 60h76M27 42h66M27 78h66"/></g>
+    <path d="M36 31C46 25 61 27 66 33C70 39 64 44 59 46C55 48 53 52 49 54C46 56 43 54 41 50C38 46 31 44 31 39C31 35 33 33 36 31Z" fill="#fff"/><path d="M49 54C51 57 53 59 56 60" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M56 60C64 59 70 64 70 70C70 78 64 86 60 93C57 88 56 82 54 76C52 70 52 63 56 60Z" fill="#fff"/>
+    <path d="M79 43c0-4.4 3.2-7.6 7.2-7.6s7.2 3.2 7.2 7.6c0 5.4-7.2 11.6-7.2 11.6S79 48.4 79 43z" fill="#ff6a5a" stroke="#fff" stroke-width="1.6"/><circle cx="86.2" cy="43" r="2.4" fill="#fff"/>
+    <g transform="rotate(-18 60 62)"><path d="M8 62 A52 17 0 0 0 112 62" fill="none" stroke="#14203d" stroke-width="9"/><path d="M8 62 A52 17 0 0 0 112 62" fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="4 4"/>
+     <rect x="56" y="74" width="9" height="9" fill="url(#eChk)" stroke="#fff" stroke-width=".8"/></g>
+    <g stroke="#fff" stroke-linecap="round" stroke-width="3"><path d="M4 30h14" stroke-opacity=".8"/><path d="M0 38h10" stroke-opacity=".5"/></g>
    </svg></div>
   </div>
   <div class="chal hidden" id="chal"></div>
