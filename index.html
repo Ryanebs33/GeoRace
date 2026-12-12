@@ -125,6 +125,13 @@ body.light .set:hover{border-color:#9fb6da}
 .float{position:absolute;right:18px;top:-6px;font:700 22px "Barlow Condensed",Inter,system-ui,sans-serif;pointer-events:none;animation:up 1s ease-out forwards}
 @keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-26px)}}
 .shake{animation:shake .35s}
+.onl{display:flex;flex-direction:column;gap:10px;margin-top:4px}.onl input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid #c9d5e8;background:#fff;color:#14203d;width:100%;box-sizing:border-box}
+.onl .primary{width:100%}.onrow{display:flex;gap:8px}.onrow input{flex:1;text-transform:uppercase;letter-spacing:.3em;font-weight:700;text-align:center}.onrow button{min-width:96px}
+.ondiv{display:flex;align-items:center;gap:10px;color:#6b7a99;font-size:13px}.ondiv:before,.ondiv:after{content:"";flex:1;height:1px;background:#d6dfee}.onerr{color:var(--bad);font-size:14px;min-height:1em;text-align:center}
+.lobby{width:min(360px,86vw);background:#fff;color:#14203d;padding:22px 20px;border-radius:22px;box-shadow:0 20px 60px rgba(10,20,50,.35);box-sizing:border-box}.lobby .sub{color:#53627f}.lcode{font-size:60px;font-weight:800;letter-spacing:.18em;margin:6px 0 4px;color:#14203d}
+.lplayers{display:flex;flex-direction:column;gap:8px;margin:16px auto 4px;max-width:280px;text-align:left}.lp{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#eef3fa;font-weight:600}
+.lp i{width:12px;height:12px;border-radius:50%;flex:none}.lp em{font-style:normal;opacity:.6;font-weight:400}.lp.wait{opacity:.6;font-weight:400}.lp.wait i{border:2px dashed currentColor;box-sizing:border-box}
+#ovBox a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
 @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:110px;text-align:center}
 .mid .rnd{font:600 13px Inter;color:var(--mute)}
@@ -487,12 +494,14 @@ body.light .pcard .start .primary{background:#2f6bff;border-color:#2f6bff}
     <div class="tcard" style="--c:var(--b)"><label for="n1">Team 2</label><input id="n1" maxlength="28" autocomplete="off" placeholder="Team name" value="Blue Team"><div class="hist" id="h1"></div></div>
    </div>
    <div class="pcard settings">
+    <div class="set hidden" id="setWhere"><h3>Play</h3><div class="seg" id="sWhere"><button data-v="local" aria-pressed="true">Same device</button><button data-v="online">Online</button></div></div>
     <div class="set hidden"><div class="seg" id="sPlay"><button data-v="solo" aria-pressed="true">Solo</button><button data-v="duo">Two teams</button></div></div>
     <div class="set"><h3>Game</h3><div class="seg" id="sMode"><button data-v="map" aria-pressed="true">Map</button><button data-v="flags">Flags</button></div></div>
     <div class="set"><h3 id="clkH">Clock</h3><div class="seg six" id="sTime"><button data-v="45">45s</button><button data-v="60" aria-pressed="true">1m</button><button data-v="90">90s</button><button data-v="120">2m</button><button data-v="180">3m</button><button data-v="300">5m</button></div></div>
     <div class="set" id="setPool"><h3>Countries</h3><div class="seg" id="sPool"><button data-v="std" aria-pressed="true">Standard</button><button data-v="all">Every nation</button></div></div>
     <div class="set" id="setWin"><h3>Winner</h3><div class="seg" id="sWin"><button data-v="clock" aria-pressed="true">Last clock</button><button data-v="points">Most points</button></div></div>
     <div class="start"><button class="primary" id="btnStart" disabled>Loading map…</button><div class="note" id="poolNote">Loading…</div></div>
+    <div class="onl hidden" id="onlineBox"><input id="onName" maxlength="28" autocomplete="off" placeholder="Your name"><button class="primary" id="onCreate">Create game</button><div class="ondiv"><span>or join a friend</span></div><div class="onrow"><input id="onCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button id="onJoin">Join</button></div><div class="onerr" id="onErr"></div></div>
    </div>
    <div class="rules hidden" id="rulesSolo"></div><div class="rules hidden" id="rulesDuo"></div>
    <div class="morebtns"><button id="goDuo">Team duel</button><button id="stMap">Study</button><button id="stFlags" class="hidden">Flags</button></div>
@@ -654,9 +663,9 @@ const ro=new ResizeObserver(()=>{if(svg.clientWidth!==W||svg.clientHeight!==H)dr
  document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='guess'&&document.body.classList.contains('playing'))[60,250,500].forEach(d=>setTimeout(()=>{fit();if(innerWidth<=760)window.scrollTo(0,0)},d))})}
 
 /* ---------- setup ---------- */
-const settings={mode:'map',time:60,pool:'std',win:'clock'};
+const settings={mode:'map',time:60,pool:'std',win:'clock'};let ONLINE=false;
 try{Object.assign(settings,JSON.parse(localStorage.getItem('geoduel.settings')||'{}'))}catch(e){}
-settings.play='solo'; // always open in solo; team mode is one tap away
+settings.where='local';settings.play='solo'; // always open in solo; team mode is one tap away
 const SHARE_URL=location.origin+location.pathname;
 const TIMES=[45,60,90,120,180,300];
 let chal=null;const wantDaily=location.hash==='#daily';if(wantDaily)settings.play='solo';
@@ -664,7 +673,7 @@ let chal=null;const wantDaily=location.hash==='#daily';if(wantDaily)settings.pla
  if(m&&TIMES.includes(+m[3])){settings.mode=m[1]==='f'?'flags':'map';settings.pool=m[2]==='a'?'all':'std';settings.time=+m[3];settings.play='solo';chal={seed:m[4],score:m[5]?(m[5][0]==='n'?-m[5].slice(1):+m[5]):0}}}
 function seg(id,key){const el=$(id);const mark=()=>el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===String(settings[key])));mark();
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;settings[key]=key==='time'?+b.dataset.v:b.dataset.v;mark();try{localStorage.setItem('geoduel.settings',JSON.stringify(settings))}catch(e){}if(chal){chal=null;renderChal()}updateStart();refreshSetupHist()}}
-seg('#sPlay','play');seg('#sMode','mode');seg('#sTime','time');seg('#sPool','pool');seg('#sWin','win');
+seg('#sWhere','where');seg('#sPlay','play');seg('#sMode','mode');seg('#sTime','time');seg('#sPool','pool');seg('#sWin','win');
 const fmtLen=s=>s<60||s%60?s+'-second':(s/60)+'-minute';
 /* ---------- flags ---------- */
 let flags=null;
@@ -677,7 +686,7 @@ async function loadFlags(){
  flags='emoji'}
 function showFlag(c){const v=$('#flagv');v.classList.remove('ok');v.innerHTML=flags==='emoji'?`<div class="card"><div class="emo">${emoji(c.a2)}</div></div>`:`<div class="card"><img alt="Flag to identify" src="${flags[c.a3]}"></div>`}
 function updateStart(){const b=$('#btnStart'),fl=settings.mode==='flags',ready=fl?!!flags:!!world,solo=settings.play==='solo';$('#setPool').classList.toggle('hidden',fl);
- $('#teams').classList.toggle('hidden',solo);$('#soloCard').classList.toggle('hidden',!solo);$('#dailyCard').classList.toggle('hidden',!solo);$('#freeH').classList.toggle('hidden',!solo);queueUserStats();if(solo){clearTimeout(updateStart.t);updateStart.t=setTimeout(renderDaily,250)}$('#setWin').classList.toggle('hidden',solo);$('#rulesSolo').classList.toggle('hidden',!solo);$('#rulesDuo').classList.toggle('hidden',solo);$('#clkH').textContent=solo?'Clock':'Clock per team';$('#pracH').textContent=solo?'Practice laps':'Team duel';$('#goDuo').textContent=solo?'Team duel':'Solo';$('#userStats').classList.toggle('hidden',!solo||$('#userStats').classList.contains('hidden'));$('#heroP').textContent=solo?'+100 right · −20 wrong · −50 skip':'Right answer passes the clock · wrong −20 and 5s';$('#btnRecords').textContent=solo?'Leaderboard':'Records';
+ $('#teams').classList.toggle('hidden',solo);$('#soloCard').classList.toggle('hidden',!solo);$('#dailyCard').classList.toggle('hidden',!solo);$('#freeH').classList.toggle('hidden',!solo);queueUserStats();if(solo){clearTimeout(updateStart.t);updateStart.t=setTimeout(renderDaily,250)}$('#setWin').classList.toggle('hidden',solo);{const on=!solo&&ONLINE&&settings.where==='online';$('#setWhere').classList.toggle('hidden',solo||!ONLINE);$('#onlineBox').classList.toggle('hidden',!on);$('#teams').classList.toggle('hidden',solo||on);$('.practice .start').classList.toggle('hidden',on);if(on&&!$('#onName').value)$('#onName').value=(()=>{try{return localStorage.getItem('geoduel.player')||''}catch(e){return''}})()||$('#ns').value}$('#rulesSolo').classList.toggle('hidden',!solo);$('#rulesDuo').classList.toggle('hidden',solo);$('#clkH').textContent=solo?'Clock':'Clock per team';$('#pracH').textContent=solo?'Practice laps':'Team duel';$('#goDuo').textContent=solo?'Team duel':'Solo';$('#userStats').classList.toggle('hidden',!solo||$('#userStats').classList.contains('hidden'));$('#heroP').textContent=solo?'+100 right · −20 wrong · −50 skip':'Right answer passes the clock · wrong −20 and 5s';$('#btnRecords').textContent=solo?'Leaderboard':'Records';
  $('#heroT').textContent=solo?(fl?'Name the flags':'Find the countries'):'Team duel';
  b.disabled=!ready;b.textContent=ready?(solo?(chal?'Take the challenge':'Start practice'):'Start the duel'):fl?'Loading flags…':(world===false?'Map unavailable':'Loading map…');
  if(!fl&&world===false){$('#poolNote').innerHTML='<span class="err">Map failed to load. Try reopening, or play flags.</span>';return}
@@ -730,11 +739,12 @@ function countdown(){const t=G.teams[G.active];let n=3;const ov=$('#ov'),box=$('
  const how=`<div class="how">${esc(explainer())}</div><div class="pts3">+100 right · −20 wrong · −50 skip</div>`;
  const paint=()=>{box.innerHTML=how+`<div class="big num">${n||'Go'}</div><div class="sub">${G.solo?(G.daily?`Daily challenge #${dailyNo(G.daily)} · one try`:G.chal?`Target: <b>${G.chal.toLocaleString()}</b>`:`Good luck, <b>${esc(t.name)}</b>`):`Coin toss: <b>${esc(t.name)}</b> starts`}</div>`};paint();tone(600,.1,'sine',.05);
  const iv=setInterval(()=>{n--;paint();if(n>0)tone(600,.1,'sine',.05);else{sfx.go();clearInterval(iv);setTimeout(()=>{ov.classList.add('hidden');if(!G.solo)showTurn();nextCountry();G.running=true;lastTick=performance.now();loop();$('#guess').focus()},450)}},1000)}
-function showTurn(){const n=G.teams[G.active].name,f=$('#turnflash');f.querySelector('span').textContent=n+(/s$/i.test(n)?"' turn":"'s turn");f.classList.remove('go');void f.offsetWidth;f.classList.add('go');clearTimeout(showTurn.t);showTurn.t=setTimeout(()=>f.classList.remove('go'),1200);tone(G.active?740:520,.12,'triangle',.05)}
+function showTurn(){const n=G.teams[G.active].name,f=$('#turnflash');f.querySelector('span').textContent=G.online&&G.active===G.online.seat?'Your turn':n+(/s$/i.test(n)?"' turn":"'s turn");f.classList.remove('go');void f.offsetWidth;f.classList.add('go');clearTimeout(showTurn.t);showTurn.t=setTimeout(()=>f.classList.remove('go'),1200);tone(G.active?740:520,.12,'triangle',.05)}
 function setActive(i){G.active=i;if(G&&!G.solo)$('#guess').placeholder=G.teams[i].name+': type a '+(G.mode==='flags'?'country':'country')+'…';document.documentElement.style.setProperty('--team',i?'var(--b)':'var(--a)');[0,1].forEach(j=>$('#p'+j).classList.toggle('on',j===i));{const n=G.teams[i].name;$('#turn').textContent=G.solo?(G.daily?'Daily #'+dailyNo(G.daily):G.chal?'Target '+G.chal.toLocaleString():'Solo run'):n+(/s$/i.test(n)?"' turn":"'s turn")}}
 function renderPod(i){const t=G.teams[i],p=$('#p'+i);p.querySelector('.clk').textContent=fmt(t.clock);p.querySelector('.pts b').textContent=t.score.toLocaleString();p.classList.toggle('low',t.clock<10000)}
 function nextCountry(){if(G.n>=G.deck.length){G.n=0;G.deck.sort(()=>Math.random()-.5)}const c=G.deck[G.n++];G.cur={c,team:G.active,t:0,wrong:[]};$('#rnd').textContent='Country '+G.n;$('#tries').innerHTML='';$('#guess').value='';closeSug();if(G.mode==='flags')showFlag(c);else focus(c.a3,true)}
 function loop(){raf=requestAnimationFrame(loop);const now=performance.now(),dt=now-lastTick;lastTick=now;if(!G||!G.running||G.paused||G.over)return;
+ if(G.online){Online.frame();return}
  const t=G.teams[G.active];t.clock-=dt;G.cur.t+=dt;
  if(t.clock<10000&&t.clock>0){const s=Math.ceil(t.clock/1000);if(s!==lastBeep){lastBeep=s;sfx.tick()}}
  if(t.clock<=0){t.clock=0;renderPod(G.active);return endGame()}renderPod(G.active)}
@@ -743,6 +753,7 @@ function flash(txt,good){const f=$('#flash');f.textContent=txt;f.className='flas
 function submit(text){if(!G||!G.running||G.paused||G.over)return;const raw=text.trim();if(!raw)return;
  const c=byNorm.get(norm(raw));const cur=G.cur,t=G.teams[G.active];
  if(!c){flash(`“${raw}” isn't on the country list`);$('#guess').select();return}
+ if(G.online){if(G.active!==G.online.seat){flash('Wait for your turn');$('#guess').select();return}if(c===cur.c){$('#guess').value='';closeSug();Online.act('correct')}else if(cur.wrong.includes(c.name)){flash('Already tried '+c.name);$('#guess').select()}else{$('#guess').value='';closeSug();Online.act('wrong',c.name)}return}
  if(c===cur.c){sfx.ok();t.score+=100;t.log.push({a3:c.a3,cont:c.cont,res:'ok',t:cur.t,wrong:cur.wrong.length});floatTxt(G.active,'+100','var(--good)');flash('✓ '+c.name,true);
   if(G.mode==='flags')$('#flagv').classList.add('ok');else{const el=gLand.querySelector(`[data-a="${c.a3}"]`);if(el){el.classList.remove('t');el.classList.add('ok');setTimeout(()=>el.classList.remove('ok'),900)}}
   renderPod(G.active);lastBeep=null;setActive(G.solo?0:1-G.active);if(!G.solo)showTurn();nextCountry();$('#guess').focus();return}
@@ -750,9 +761,9 @@ function submit(text){if(!G||!G.running||G.paused||G.over)return;const raw=text.
  sfx.bad();cur.wrong.push(c.name);t.clock-=5000;t.score-=PEN_WRONG;floatTxt(G.active,`−${PEN_WRONG} · −5s`,'var(--bad)');const p=$('#p'+G.active);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');
  $('#tries').innerHTML=cur.wrong.map(n=>`<s>${esc(n)}</s>`).join('');$('#guess').value='';closeSug();
  if(t.clock<=0){t.clock=0;renderPod(G.active);return endGame()}renderPod(G.active)}
-function pass(){if(!G||!G.running||G.paused||G.over)return;const t=G.teams[G.active];sfx.bad();t.log.push({a3:G.cur.c.a3,cont:G.cur.c.cont,res:'pass',t:G.cur.t,wrong:G.cur.wrong.length});flash('Skipped: it was '+G.cur.c.name);
+function pass(){if(!G||!G.running||G.paused||G.over)return;if(G.online){if(G.active!==G.online.seat)flash('Wait for your turn');else Online.act('skip');$('#guess').focus();return}const t=G.teams[G.active];sfx.bad();t.log.push({a3:G.cur.c.a3,cont:G.cur.c.cont,res:'pass',t:G.cur.t,wrong:G.cur.wrong.length});flash('Skipped: it was '+G.cur.c.name);
  t.clock-=5000;t.score-=PEN_SKIP;floatTxt(G.active,`−${PEN_SKIP} · −5s`,'var(--bad)');if(t.clock<=0){t.clock=0;renderPod(G.active);return endGame()}renderPod(G.active);nextCountry();$('#guess').focus()}
-function pause(on){if(!G||!G.running||G.over)return;G.paused=on;const ov=$('#ov');
+function pause(on){if(!G||!G.running||G.over)return;if(G.online)return Online.leaveAsk(on);G.paused=on;const ov=$('#ov');
  if(on){ov.classList.remove('hidden');$('#ovBox').innerHTML=`<div class="big num" style="font-size:72px">Paused</div><div class="sub">Clock stopped</div><div class="row"><button class="primary" id="btnResume">Resume</button><button id="btnQuit">${G.daily?'Give up':'Quit'}</button></div>`;$('#btnResume').onclick=()=>pause(false);$('#btnQuit').onclick=quit;$('#btnResume').focus()}
  else{ov.classList.add('hidden');lastTick=performance.now();$('#guess').focus()}}
 function quit(){G.over=true;cancelAnimationFrame(raf);$('#ov').classList.add('hidden');show('setup');refreshSetupHist()}
@@ -798,7 +809,7 @@ async function endGame(){if(G.over)return;$('#guess').blur();G.over=true;G.runni
   rec.games.push({mode:G.mode,t:now,opp:o.name,won:w<0?null:w===i,score:t.score,oppScore:o.score,correct:s.correct,wrong:s.wrong,passes:s.passes,avg:Math.round(s.avg),fast:s.fast?Math.round(s.fast.t):0,streak:s.streak,left:Math.round(s.left),cont:s.cont});
   if(rec.games.length>300)rec.games=rec.games.slice(-300);
   s.seen.forEach(x=>{const e=cm[x.a3]||[0,0];if(x.res==='ok')e[0]++;e[1]+=x.wrong+(x.res==='ok'?0:1);cm[x.a3]=e});
-  S[i].hist=allTime(rec,G.mode);Store.put(t.key,rec)}
+  S[i].hist=allTime(rec,G.mode);if(G.online&&i!==G.online.seat)continue;Store.put(t.key,rec)}
  setTimeout(()=>renderResults(S,w,out),700)}
 function tile(v,l,s){return`<div class="tile"><div class="v">${v}</div><div class="l">${l}</div>${s?`<div class="s">${s}</div>`:''}</div>`}
 function contBars(cont,best,fn){return`<div class="bars">${CONTS.map(c=>{const[k,n]=cont[c];return`<div class="bar${c===best?' best':''}"><span>${c}</span><div class="tr"><div class="fl" style="width:${n?k/n*100:0}%"></div></div><span class="n">${fn(k,n)}</span></div>`}).join('')}</div>`}
@@ -817,7 +828,7 @@ function renderResults(S,w,out){const T=G.teams,col=['var(--a)','var(--b)'];
    <div class="l" style="font-size:13px;color:var(--mute)">Last ${h.form.length}: <span class="form">${h.form.map(x=>`<i class="${x?'w':''}">${x===true?'W':x===false?'L':'D'}</i>`).join('')}</span></div></div>`:''}</div>`};
  $('#results').innerHTML=`<div class="banner"><div class="k">Final · ${G.mode==='flags'?'Name the flag':'Find on the map'} · ${fmtLen(G.time)} clocks</div>${head}</div><div class="res">${card(0)}${card(1)}</div>
   <div class="actions"><button class="primary" id="btnRe">Rematch</button><button id="btnNew">Home</button><button id="btnRec2">Team records</button></div>`;
- show('results');$('#btnRe').onclick=()=>startGame(T.map(t=>t.name));$('#btnNew').onclick=()=>{show('setup');refreshSetupHist()};$('#btnRec2').onclick=records}
+ show('results');$('#btnRe').onclick=()=>startGame(T.map(t=>t.name));$('#btnNew').onclick=()=>{show('setup');refreshSetupHist()};$('#btnRec2').onclick=records;if(G.online){$('#btnRe').textContent='New online game';$('#btnRe').onclick=()=>{show('setup');openOnline()}}}
 
 /* ---------- records ---------- */
 let recMode=null;
@@ -1158,6 +1169,86 @@ $('#stMap').onclick=()=>openStudy('map');
 $('#goDuo').onclick=()=>{$('#sPlay').querySelector(`button[data-v="${settings.play==='solo'?'duo':'solo'}"]`).click();$('#pracH').scrollIntoView({block:'start',behavior:'smooth'})};
 {const nd=$('#nextDaily');const tick=()=>{if(!nd||$('#setup').classList.contains('hidden'))return;try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(q=>[q.type,q.value]));
  let left=86400-(+p.hour*3600+ +p.minute*60+ +p.second);const h=Math.floor(left/3600),m=Math.floor(left%3600/60),sec=left%60;nd.textContent=`Next dailies in ${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;if(left===86400||left<=1)setTimeout(renderDaily,1500)}catch(e){nd.textContent='Geography Race'}};tick();setInterval(tick,1000)}$('#stFlags').onclick=()=>openStudy('flags');
+/* ---------- live online duels (Vercel only) ---------- */
+const Online={room:null,seat:-1,token:null,code:null,timer:null,offset:0,lastEv:0,busy:false,polling:false,started:false,
+ avail(){return!!(Store.db&&Store.db.isApi)},
+ link(){return location.origin+location.pathname+'#room-'+this.code},
+ async call(body){const t0=Date.now();let j;try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});j=await r.json()}catch(e){j={ok:false,error:'No connection. Try again.'}}if(j&&j.room)this.sync(j.room,t0);return j},
+ async poll(){if(this.polling||!this.code)return;this.polling=true;const t0=Date.now();
+  try{const r=await fetch(API+'?room='+this.code+'&t='+t0,{cache:'no-store'});const j=await r.json();if(j.ok&&j.room)this.sync(j.room,t0);else if(r.status===404)this.gone('This game has ended.')}catch(e){}this.polling=false},
+ run(){clearInterval(this.timer);this.timer=setInterval(()=>this.poll(),800)},
+ stop(){clearInterval(this.timer);this.timer=null},
+ sync(room,t0){const t1=Date.now(),off=room.now-(t0+t1)/2;this.offset=this.room?this.offset*.7+off*.3:off;if(this.room&&room.v<this.room.v)return;const prev=this.room;this.room=room;this.update(prev,room)},
+ sNow(){return Date.now()+this.offset},
+ reset(){this.stop();this.room=null;this.seat=-1;this.token=null;this.code=null;this.lastEv=0;this.started=false},
+ gone(msg){this.reset();const ov=$('#ov');ov.classList.remove('hidden');$('#ovBox').innerHTML=`<div class="sub" style="font-size:20px;color:var(--ink)">${esc(msg)}</div><div class="row"><button class="primary" id="olHome">Home</button></div>`;$('#olHome').onclick=()=>{ov.classList.add('hidden');if(G)G.over=true;show('setup')}},
+ update(prev,room){if(room.status==='closed')return this.gone('The host cancelled the game.');
+  if(room.status==='lobby')return this.lobby();
+  if(!this.started&&(room.status==='countdown'||room.status==='playing'))return this.begin(room);
+  if(this.started&&G&&G.online)this.apply(room)},
+ lobby(){const r=this.room,host=this.seat===0,ov=$('#ov');ov.classList.remove('hidden');const two=r.players.length>1;
+  const txt=`Race me on GeoRace! Join with code ${r.code}: ${this.link()}`;
+  $('#ovBox').innerHTML=`<div class="lobby"><div class="sub" style="margin:0">Online duel · ${r.mode==='flags'?'flags':'map'} · ${fmtLen(r.time)} clocks</div>
+   <div class="lcode">${esc(r.code)}</div>
+   ${host?`<div class="sub" style="font-size:15px;margin:0 0 10px">Send this code or link to your opponent</div><div class="row" style="margin-top:0"><button id="olCopy">Copy link</button><button id="olText">Text it</button></div>`:''}
+   <div class="lplayers">${r.players.map((p,i)=>`<div class="lp"><i style="background:${i?'var(--b)':'var(--a)'}"></i>${esc(p.name)}${i===this.seat?' <em>(you)</em>':''}</div>`).join('')}${two?'':'<div class="lp wait"><i></i>Waiting for opponent…</div>'}</div>
+   <div class="row">${host?`<button class="primary" id="olStart" ${two?'':'disabled'}>Start the race</button>`:'<div class="sub" style="font-size:15px">Waiting for the host to start…</div>'}<button id="olCancel">${host?'Cancel':'Leave'}</button></div></div>`;
+  const cp=$('#olCopy');if(cp)cp.onclick=()=>{try{navigator.clipboard.writeText(this.link()).then(()=>cp.textContent='Copied',()=>cp.textContent=this.link())}catch(e){cp.textContent=this.link()}};
+  const tx=$('#olText');if(tx)tx.onclick=()=>{if(navigator.share)navigator.share({text:txt}).catch(()=>{});else location.href='sms:?&body='+encodeURIComponent(txt)};
+  const st=$('#olStart');if(st)st.onclick=async()=>{st.disabled=true;$('#kbProxy').focus({preventScroll:true});const j=await this.call({action:'room-start',code:this.code,token:this.token});if(!j.ok){st.disabled=false;alertOl(j.error)}};
+  $('#olCancel').onclick=async()=>{await this.call({action:'room-leave',code:this.code,token:this.token});this.reset();ov.classList.add('hidden')}},
+ begin(room){this.started=true;const names=room.players.map(p=>p.name),deck=room.deck.map(a=>byA3[a]).filter(Boolean);
+  $('#p1').classList.remove('hidden');$('.board').classList.remove('solo');$('#game').classList.add('duo');$('.stage').classList.add('duo');
+  G={solo:false,online:{seat:this.seat},seed:'',daily:null,chal:0,pool:room.pool,teams:names.map(n=>({name:n,key:slug(n),clock:room.time*1000,score:0,log:[]})),active:room.active,deck,n:-1,cur:null,running:false,paused:false,over:false,win:room.win,time:room.time,mode:room.mode};
+  $('#map').classList.toggle('hidden',G.mode==='flags');$('#flagv').classList.toggle('hidden',G.mode!=='flags');$('#flagv').innerHTML='';
+  names.forEach((n,i)=>{$(`#p${i} .nm span`).textContent=n;renderPod(i)});
+  show('game');requestAnimationFrame(draw);setActive(G.active);$('#guess').value='';$('#tries').innerHTML='';$('#rnd').textContent='';$('#guess').focus({preventScroll:true});
+  const ov=$('#ov'),box=$('#ovBox');ov.classList.remove('hidden');let lastN=null;
+  const how=`<div class="how">${esc(explainer())}</div><div class="pts3">+100 right · −20 wrong · −50 skip</div>`;
+  const tick=()=>{if(!G||!G.online||G.over)return clearInterval(iv);const left=room.startAt-this.sNow(),n=Math.max(0,Math.ceil(left/1000));
+   if(n!==lastN){lastN=n;const f=G.teams[G.active].name;box.innerHTML=how+`<div class="big num">${n||'Go'}</div><div class="sub">${G.active===this.seat?'<b>You</b> start':`<b>${esc(f)}</b> starts`} · you are <b>${esc(G.teams[this.seat].name)}</b></div>`;n?tone(600,.1,'sine',.05):sfx.go()}
+   if(left<=0){clearInterval(iv);setTimeout(()=>{ov.classList.add('hidden');G.running=true;this.apply(this.room,true);lastTick=performance.now();cancelAnimationFrame(raf);loop();$('#guess').focus({preventScroll:true})},350)}};
+  const iv=setInterval(tick,100);tick()},
+ apply(r,first){if(!G||!G.online)return;const me=this.seat;
+  if(r.ev&&r.ev.seq>this.lastEv&&!first){this.lastEv=r.ev.seq;const e=r.ev,nm=(byA3[e.a3]||{}).name||'',who=G.teams[e.seat].name,mine=e.seat===me;
+   if(e.kind==='correct'){if(G.mode==='flags')$('#flagv').classList.add('ok');else{const el=gLand.querySelector(`[data-a="${e.a3}"]`);if(el){el.classList.remove('t');el.classList.add('ok');setTimeout(()=>el.classList.remove('ok'),900)}}lastBeep=null;sfx.ok();floatTxt(e.seat,'+100','var(--good)');flash((mine?'✓ ':who+' ✓ ')+nm,true)}
+   else if(e.kind==='wrong'){sfx.bad();floatTxt(e.seat,`−${PEN_WRONG} · −5s`,'var(--bad)');const p=$('#p'+e.seat);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');if(!mine)flash(`${who}: ${e.guess} ✗`)}
+   else if(e.kind==='skip'){sfx.bad();floatTxt(e.seat,`−${PEN_SKIP} · −5s`,'var(--bad)');flash(`${mine?'Skipped':who+' skipped'}: it was ${nm}`)}
+   else if(e.kind==='leave'&&!mine)flash(`${who} left the game`)}
+  else if(r.ev)this.lastEv=Math.max(this.lastEv,r.ev.seq);
+  r.players.forEach((p,i)=>{G.teams[i].score=p.score});
+  if(r.active!==G.active||first){setActive(r.active);$('#guess').placeholder=r.active===me?'Your turn: type a country…':G.teams[r.active].name+' is guessing…';showTurn()}
+  if(r.idx!==G.n){G.n=r.idx;const c=G.deck[r.idx%G.deck.length];G.cur={c,team:r.active,t:0,wrong:[]};$('#rnd').textContent='Country '+(r.idx+1);$('#guess').value='';closeSug();if(G.mode==='flags')showFlag(c);else focus(c.a3,true)}
+  G.cur.wrong=r.wrongs.slice();$('#tries').innerHTML=r.wrongs.map(n=>`<s>${esc(n)}</s>`).join('');
+  if(r.status==='over')this.finish(r)},
+ frame(){const r=this.room;if(!r||!G.running||G.over)return;const now=this.sNow();
+  r.players.forEach((p,i)=>{let c=p.clock;if(i===r.active&&r.status==='playing')c-=Math.max(0,now-r.turnStart);G.teams[i].clock=Math.max(0,c);renderPod(i)});
+  G.cur&&(G.cur.t=Math.max(0,now-r.curStart));const t=G.teams[r.active];
+  if(r.active===this.seat&&t.clock<10000&&t.clock>0){const s=Math.ceil(t.clock/1000);if(s!==lastBeep){lastBeep=s;sfx.tick()}}
+  if(t.clock<=0&&!this.polling&&now-(this.kick||0)>400){this.kick=now;this.poll()}},
+ finish(r){if(!G||G.over)return;this.stop();
+  r.players.forEach((p,i)=>{const t=G.teams[i];t.clock=p.clock;t.score=p.score;t.log=p.log.map(x=>({a3:x.a3,cont:(byA3[x.a3]||{cont:'Europe'}).cont,res:x.res,t:x.t,wrong:x.wrong}))});
+  const c=G.deck[r.idx%G.deck.length];G.cur={c,team:r.active,t:Math.max(0,r.turnStart-r.curStart),wrong:r.wrongs.slice()};
+  $('#ov').classList.add('hidden');this.reset();endGame()},
+ leaveAsk(on){const ov=$('#ov');if(!on){ov.classList.add('hidden');$('#guess').focus();return}ov.classList.remove('hidden');$('#ovBox').innerHTML=`<div class="big num" style="font-size:56px">Leave?</div><div class="sub">The clocks keep running in online games. Leaving ends the game.</div><div class="row"><button class="primary" id="btnResume">Keep playing</button><button id="olLeave">Leave game</button></div>`;$('#btnResume').onclick=()=>this.leaveAsk(false);$('#olLeave').onclick=()=>this.call({action:'room-leave',code:this.code,token:this.token})},
+ async act(kind,guess){if(this.busy||!G||G.active!==this.seat)return;this.busy=true;const j=await this.call({action:'room-act',code:this.code,token:this.token,kind,idx:G.n,guess:guess||''});this.busy=false;if(!j.ok)flash(j.error||'Connection problem')}
+};
+function alertOl(m){const e=$('#onErr');if(e)e.textContent=m||'';if(!$('#ov').classList.contains('hidden')){const s=$('#ovBox .sub');if(s)s.textContent=m}}
+function openOnline(){if(settings.play!=='duo')$('#sPlay button[data-v="duo"]').click();if(settings.where!=='online')$('#sWhere button[data-v="online"]').click();setTimeout(()=>$('#onlineBox').scrollIntoView({block:'center',behavior:'smooth'}),50)}
+function onlineName(){const v=$('#onName').value.trim()||$('#ns').value.trim();if(v)try{localStorage.setItem('geoduel.player',v)}catch(e){}return v}
+$('#onCreate').onclick=async()=>{const name=onlineName();if(!name){$('#onErr').textContent='Add your name first';$('#onName').focus();return}
+ if(settings.mode==='flags'?!flags:!world)return;const b=$('#onCreate');b.disabled=true;$('#onErr').textContent='';
+ const deck=pool(settings.mode,settings.pool).map(c=>c.a3);for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}
+ Online.reset();const j=await Online.call({action:'room-create',name,mode:settings.mode,time:settings.time,pool:settings.pool,win:settings.win,deck});b.disabled=false;
+ if(!j.ok){$('#onErr').textContent=j.error||'Could not create the game';return}Online.seat=j.seat;Online.token=j.token;Online.code=j.room.code;Online.lobby();Online.run()};
+$('#onJoin').onclick=async()=>{const name=onlineName(),code=$('#onCode').value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+ if(!name){$('#onErr').textContent='Add your name first';$('#onName').focus();return}if(code.length!==4){$('#onErr').textContent='Enter the 4-letter code';$('#onCode').focus();return}
+ if(!world||!flags)return;$('#kbProxy').focus({preventScroll:true});const b=$('#onJoin');b.disabled=true;$('#onErr').textContent='';Online.reset();Online.code=code;
+ const j=await Online.call({action:'room-join',code,name});b.disabled=false;if(!j.ok){Online.reset();$('#onErr').textContent=j.error||'Could not join';return}
+ Online.seat=j.seat;Online.token=j.token;Online.update(null,Online.room);Online.run()};
+$('#onCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)});
+ONLINE=true;updateStart();
+{const m=/^#room-([A-Za-z]{4})$/.exec(location.hash||'');if(m){$('#onCode').value=m[1].toUpperCase();openOnline();try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>$('#onName').value?$('#onJoin').focus():$('#onName').focus(),400)}}
 /* ---------- boot ---------- */
 $('#btnStart').onclick=()=>{if(settings.play==='solo'){if(settings.mode==='flags'?!flags:!world)return;const nm=$('#ns').value.trim()||'Player';try{localStorage.setItem('geoduel.player',nm)}catch(e){}return startGame([nm],chal?{seed:chal.seed,chal:chal.score}:{})}const n=[$('#n0').value.trim()||'Team 1',$('#n1').value.trim()||'Team 2'];if(slug(n[0])===slug(n[1])){$('#poolNote').innerHTML='<span class="err">Give the two teams different names.</span>';return}if(settings.mode==='flags'?!flags:!world)return;startGame(n)};
 try{$('#ns').value=localStorage.getItem('geoduel.player')||''}catch(e){}

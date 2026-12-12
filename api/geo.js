@@ -99,10 +99,98 @@ function cleanRun(r) {
   return run;
 }
 
+
+/* ---------- live online duels (two devices) ---------- */
+const RKEY = (c) => 'georace:room:' + c;
+const ROOM_TTL = 60 * 60 * 3;
+const PEN_W = 20, PEN_S = 50, TIME_PEN = 5000;
+const tok = () => crypto.randomBytes(12).toString('hex');
+const newCode = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ'; let c = ''; for (let i = 0; i < 4; i++) c += A[crypto.randomInt(A.length)]; return c; };
+async function loadRoom(code) { const raw = await redis(['GET', RKEY(code)]); try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+async function saveRoom(st) { await redis(['SET', RKEY(st.code), JSON.stringify(st), 'EX', ROOM_TTL]); }
+function settle(st, now) {
+  // the game starts at startAt; the active player's clock runs from turnStart
+  if (st.status === 'countdown' && now >= st.startAt) st.status = 'playing';
+  if (st.status === 'playing') {
+    const p = st.players[st.active], left = p.clock - (now - st.turnStart);
+    if (left <= 0) { p.clock = 0; st.turnStart = now; st.status = 'over'; st.v++; return true; }
+  }
+  return false;
+}
+function publicRoom(st, now) {
+  return { code: st.code, v: st.v, status: st.status, mode: st.mode, time: st.time, pool: st.pool, win: st.win, deck: st.deck,
+    players: st.players.map((p) => ({ name: p.name, clock: p.clock, score: p.score, log: p.log })),
+    active: st.active, idx: st.idx, wrongs: st.wrongs, turnStart: st.turnStart, curStart: st.curStart, startAt: st.startAt, ev: st.ev, now };
+}
+async function roomAction(b, now) {
+  const code = String(b.code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (b.action === 'room-create') {
+    const deck = Array.isArray(b.deck) ? b.deck.filter((x) => /^[A-Z]{3}$/.test(x)).slice(0, 260) : [];
+    if (deck.length < 20) return { status: 400, body: { ok: false, error: 'Bad deck' } };
+    let c = newCode(); for (let i = 0; i < 5 && (await redis(['EXISTS', RKEY(c)])); i++) c = newCode();
+    const time = [45, 60, 90, 120, 180, 300].includes(+b.time) ? +b.time : 60;
+    const st = { code: c, v: 1, status: 'lobby', mode: b.mode === 'flags' ? 'flags' : 'map', time, pool: b.pool === 'all' ? 'all' : 'std', win: b.win === 'points' ? 'points' : 'clock', deck,
+      players: [{ name: str(b.name, 28) || 'Player 1', token: tok(), clock: time * 1000, score: 0, log: [] }], active: 0, idx: 0, wrongs: [], turnStart: 0, curStart: 0, startAt: 0, ev: null, created: now };
+    await saveRoom(st);
+    return { status: 200, body: { ok: true, seat: 0, token: st.players[0].token, room: publicRoom(st, now) } };
+  }
+  const st = await loadRoom(code);
+  if (!st) return { status: 404, body: { ok: false, error: 'Game not found. Check the code.' } };
+  if (b.action === 'room-join') {
+    if (st.players.length >= 2) return { status: 409, body: { ok: false, error: 'That game already has two players.' } };
+    let name = str(b.name, 28) || 'Player 2';
+    if (name.toLowerCase() === st.players[0].name.toLowerCase()) name += ' 2';
+    st.players.push({ name, token: tok(), clock: st.time * 1000, score: 0, log: [] }); st.v++;
+    await saveRoom(st);
+    return { status: 200, body: { ok: true, seat: 1, token: st.players[1].token, room: publicRoom(st, now) } };
+  }
+  const seat = st.players.findIndex((p) => p.token === String(b.token || ''));
+  if (seat < 0) return { status: 403, body: { ok: false, error: 'Not a player in this game.' } };
+  if (b.action === 'room-start') {
+    if (seat !== 0) return { status: 403, body: { ok: false, error: 'Only the host can start.' } };
+    if (st.players.length < 2) return { status: 409, body: { ok: false, error: 'Waiting for a second player.' } };
+    if (st.status !== 'lobby') return { status: 200, body: { ok: true, room: publicRoom(st, now) } };
+    st.status = 'countdown'; st.startAt = now + 4500; st.turnStart = st.startAt; st.curStart = st.startAt; st.active = crypto.randomInt(2); st.idx = 0; st.wrongs = []; st.v++;
+    await saveRoom(st);
+    return { status: 200, body: { ok: true, room: publicRoom(st, now) } };
+  }
+  if (b.action === 'room-leave') {
+    if (st.status === 'lobby') { st.status = 'closed'; st.v++; await saveRoom(st); }
+    else if (st.status === 'playing' || st.status === 'countdown') { st.players[seat].clock = 0; st.active = seat; st.status = 'over'; st.ev = { seq: st.v + 1, seat, kind: 'leave' }; st.v++; await saveRoom(st); }
+    return { status: 200, body: { ok: true, room: publicRoom(st, now) } };
+  }
+  if (b.action === 'room-act') {
+    settle(st, now);
+    if (st.status !== 'playing' || seat !== st.active || +b.idx !== st.idx) { await saveRoom(st); return { status: 200, body: { ok: true, stale: true, room: publicRoom(st, now) } }; }
+    const p = st.players[seat], kind = b.kind, a3 = st.deck[st.idx % st.deck.length];
+    p.clock -= now - st.turnStart; st.turnStart = now;
+    if (kind === 'correct') {
+      p.score += 100; p.log.push({ a3, res: 'ok', t: now - st.curStart, wrong: st.wrongs.length });
+      st.idx++; st.wrongs = []; st.active = 1 - seat; st.curStart = now;
+    } else if (kind === 'wrong') {
+      p.clock -= TIME_PEN; p.score -= PEN_W; st.wrongs.push(str(b.guess, 40));
+    } else if (kind === 'skip') {
+      p.clock -= TIME_PEN; p.score -= PEN_S; p.log.push({ a3, res: 'pass', t: now - st.curStart, wrong: st.wrongs.length });
+      st.idx++; st.wrongs = []; st.curStart = now;
+    } else return { status: 400, body: { ok: false, error: 'Bad move' } };
+    st.ev = { seq: st.v + 1, seat, kind, guess: kind === 'wrong' ? str(b.guess, 40) : '', a3 };
+    if (p.clock <= 0) { p.clock = 0; st.active = seat; st.status = 'over'; }
+    st.v++; await saveRoom(st);
+    return { status: 200, body: { ok: true, room: publicRoom(st, now) } };
+  }
+  return { status: 400, body: { ok: false, error: 'Unknown action' } };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!RURL || !RTOK) return res.status(503).json({ ok: false, error: 'Database not connected' });
   try {
+    if (req.method === 'GET' && req.query && req.query.room) {
+      const now = Date.now(), st = await loadRoom(String(req.query.room).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4));
+      if (!st) return res.status(404).json({ ok: false, error: 'Game not found. Check the code.' });
+      if (settle(st, now)) await saveRoom(st);
+      return res.status(200).json({ ok: true, room: publicRoom(st, now) });
+    }
     if (req.method === 'GET' && req.query && req.query.daily) {
       const dk = String(req.query.daily);
       if (!DKEY.test(dk)) return res.status(400).json({ ok: false, error: 'Bad day' });
@@ -141,6 +229,10 @@ module.exports = async (req, res) => {
     if (req.method === 'POST') {
       let b = req.body;
       if (typeof b === 'string') b = JSON.parse(b || '{}');
+      if (b && typeof b.action === 'string' && b.action.startsWith('room-')) {
+        const r = await roomAction(b, Date.now());
+        return res.status(r.status).json(r.body);
+      }
       if (b && (b.action === 'dstart' || b.action === 'dfinish')) {
         const dk = String(b.key || ''), name = str(b.name, 28), k = userSlug(name);
         if (!DKEY.test(dk) || !k) return res.status(400).json({ ok: false, error: 'Bad request' });
